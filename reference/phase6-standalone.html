@@ -1,0 +1,1660 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>ETABS Web — BS 8110 · v1.0.0 (كامل المراحل 1–6: PDF + .e2k + أوفلاين + المعايرة)</title>
+<style>
+:root{--bg:#eef0f2;--pn:#fff;--ink:#17202a;--mut:#667085;--ln:#d5dae1;--ac:#0b6e72;--hd:#16303a;--bad:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1418;--pn:#192027;--ink:#e5eaef;--mut:#8f9cab;--ln:#2c3641;--ac:#4cc3c6;--hd:#0b1115;--bad:#ff8a80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Segoe UI",Tahoma,system-ui,sans-serif}
+header{position:sticky;top:0;z-index:9;display:flex;gap:6px;align-items:center;padding:8px 10px;background:var(--hd);color:#e8f1f2;overflow-x:auto;white-space:nowrap}
+header button{background:transparent;border:1px solid #ffffff35;color:inherit;padding:6px 10px;border-radius:6px;cursor:pointer;font-size:13px}
+header button:disabled{opacity:.4;cursor:not-allowed}
+header .run{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
+main{display:grid;gap:10px;padding:10px;max-width:1660px;margin:auto;grid-template-columns:1fr}
+@media(min-width:960px){main{grid-template-columns:340px 1fr}}
+.pn{background:var(--pn);border:1px solid var(--ln);border-radius:8px;padding:10px;min-width:0}
+.bar{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-bottom:6px}
+.row{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.btn{border:1px solid var(--ln);background:var(--bg);color:inherit;border-radius:6px;padding:5px 10px;cursor:pointer;font-size:13px}
+.btn.p{background:var(--ac);border-color:var(--ac);color:#fff}
+.btn.sm{padding:3px 8px;font-size:12px}
+input,select{background:var(--bg);color:inherit;border:1px solid var(--ln);border-radius:6px;padding:5px 8px;font-size:13px}
+.f{display:grid;grid-template-columns:125px 1fr;gap:8px;align-items:center;margin-bottom:6px}
+.f input,.f select{width:100%;min-width:0}
+.kv{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px dashed var(--ln);font-size:13px}
+.kv span:first-child{color:var(--mut)}
+h3{margin:10px 0 6px;font-size:14px}
+.mut{color:var(--mut);font-size:12.5px}
+.quick-grp{margin:7px 0 3px;font-size:12px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}
+.tabs button{border:1px solid var(--ln);background:var(--bg);color:inherit;border-radius:6px;padding:5px 9px;cursor:pointer;font-size:12.5px}
+.tabs .on{background:var(--ac);border-color:var(--ac);color:#fff}
+.ws-grid{display:grid;gap:10px;grid-template-columns:1fr}
+.ws-grid.split{grid-template-columns:1fr}
+@media(min-width:1180px){.ws-grid.split{grid-template-columns:1fr 1fr}}
+.cv-wrap{position:relative;height:56vh;min-height:350px;border:1px solid var(--ln);border-radius:8px;overflow:hidden;direction:ltr}
+@media(min-width:960px){.cv-wrap{height:calc(100vh - 205px);min-height:460px}}
+.zoom{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:4px}
+.zoom .btn{width:34px;height:34px;padding:0;font-size:16px;background:var(--pn)}
+.plan-tip{position:absolute;z-index:12;pointer-events:none;background:var(--pn);border:1px solid var(--ac);border-radius:8px;padding:6px 9px;font-size:11.5px;line-height:1.45;box-shadow:0 4px 14px #0004;min-width:208px;direction:ltr;color:var(--ink);display:none}
+.plan-tip .tip-hd{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed var(--ln);padding-bottom:3px;margin-bottom:3px;color:var(--ac)}
+.plan-tip small{color:var(--mut)}
+.status{display:flex;flex-wrap:wrap;gap:6px 14px;padding:6px 2px 0;font-size:12px}
+.coord{direction:ltr;font-variant-numeric:tabular-nums}
+.v3d-bar{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:6px}
+.v3d-sc{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--mut)}
+.v3d-sc input[type="range"]{width:95px;padding:0}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:4px 4px;text-align:start;border-bottom:1px solid var(--ln)}
+th{color:var(--mut);font-weight:600}
+.tbl-scroll{max-height:220px;overflow:auto;border:1px solid var(--ln);border-radius:6px;padding:0 4px}
+.modal{position:fixed;inset:0;z-index:25;background:#0009;display:none;align-items:flex-end;justify-content:center}
+.modal.open{display:flex}
+.sheet{background:var(--pn);width:100%;max-width:920px;max-height:92vh;overflow:auto;border-radius:14px 14px 0 0;padding:12px 14px 16px}
+@media(min-width:900px){.modal{align-items:center}.sheet{border-radius:12px}}
+.wh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-weight:600}
+.diag-card{border:1px solid var(--ln);border-radius:8px;padding:6px 8px;margin-bottom:8px;background:var(--bg)}
+.diag-hd{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;margin-bottom:2px}
+.scrubber{border:1px solid var(--ln);border-radius:8px;padding:8px 10px;background:var(--bg)}
+.scrubber input[type="range"]{width:100%;margin:4px 0}
+.tbl-modal-box{max-height:52vh;overflow:auto;border:1px solid var(--ln);border-radius:6px;padding:0 6px}
+.tbl-modal-box thead th{position:sticky;top:0;background:var(--pn);z-index:1;cursor:pointer;user-select:none}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--hd);color:#e8f1f2;padding:8px 16px;border-radius:20px;z-index:35;font-size:13px;box-shadow:0 2px 10px #0006;display:none}
+
+.bdg{display:inline-block;padding:1px 6px;border-radius:10px;font-size:10.5px;font-weight:700;white-space:nowrap}
+.bdg.ok{background:#15803d22;color:#15803d;border:1px solid #15803d55}
+.bdg.warn{background:#d9770622;color:#b45309;border:1px solid #d9770655}
+.bdg.bad{background:#b3261e22;color:var(--bad);border:1px solid #b3261e66}
+.warn-box{border:1px solid var(--bad);background:#b3261e14;border-radius:8px;padding:8px 10px;margin:8px 0;font-size:12.5px}
+.warn-box ul{margin:4px 0 0;padding-inline-start:18px}
+.calc-steps{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.calc-card{border:1px solid var(--ln);border-inline-start:3px solid var(--ac);border-radius:6px;padding:7px 10px;background:var(--bg);font-size:12.5px}
+.calc-card.warn{border-inline-start-color:#d97706}
+.calc-card.bad{border-inline-start-color:var(--bad)}
+.calc-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:3px}
+.calc-eq{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:var(--mut);direction:ltr;text-align:left;margin-bottom:2px}
+.calc-res{font-weight:700;color:var(--ac);margin-top:3px}
+.calc-card.bad .calc-res{color:var(--bad)}
+</style>
+</head>
+<body>
+<header>
+  <b>ETABS Web · BS 8110 (v1.0.0)</b>
+  <button id="btnBench">المعياري 16.9×19m</button>
+  <button id="btnOpen">فتح JSON</button>
+  <button id="btnSave">حفظ JSON</button>
+  <button id="btnRun" class="run">▶ Run (F5)</button>
+  <button id="btnDesHdr" disabled>🧱 تصميم BS 8110 (F9)</button>
+  <button id="btnTables" disabled>📋 جداول (Ctrl+T)</button>
+  <button id="btnSaved">💾 مشاريعي</button>
+  <button id="btnE2kExp">.e2k ⬇</button>
+  <button id="btnE2kImp">.e2k ⬆</button>
+  <button id="btnXlsx" disabled>⬇ Excel</button>
+  <button id="btnPdf" disabled>📄 PDF</button>
+  <button id="btnPrintAr" disabled>🖨 طباعة عربي</button>
+  <button id="btnVerify">✓ معايرة</button>
+  <input id="e2kIn" type="file" accept=".e2k,.txt" hidden />
+  <input id="fileIn" type="file" accept=".json" hidden />
+</header>
+<main>
+  <aside class="pn" id="sidePanel">
+    <div class="tabs">
+      <button class="on" data-tab="an">النتائج والعرض</button>
+      <button data-tab="cfg">المواد والأحمال</button>
+      <button data-tab="des">التصميم BS8110</button>
+      <button data-tab="bm">الكمرات</button>
+    </div>
+    <div id="tab-an">
+      <h3>إعدادات التحليل والعرض</h3>
+      <div class="f"><label>مقاس الشبكة (m)</label>
+        <select id="meshSel">
+          <option value="0.5" selected>0.50 m (قياسي)</option>
+          <option value="0.75">0.75 m (سريع)</option>
+          <option value="1.0">1.00 m (مبدئي)</option>
+          <option value="0.35">0.35 m (دقة عالية)</option>
+        </select>
+      </div>
+      <div class="f"><label>الحالة / التركيب</label><select id="caseSel"></select></div>
+
+      <div class="quick-grp">
+        <span class="mut">عزوم البلاطة (ULS افتراضياً):</span>
+        <div class="row" id="qMom">
+          <button class="btn sm p" data-ov="M11">M11</button>
+          <button class="btn sm" data-ov="M22">M22</button>
+          <button class="btn sm" data-ov="M12">M12</button>
+          <button class="btn sm" data-ov="MxStar">Mx*</button>
+          <button class="btn sm" data-ov="MyStar">My*</button>
+          <button class="btn sm" data-ov="MMax">Mmax</button>
+          <button class="btn sm" data-ov="MMin">Mmin</button>
+        </div>
+      </div>
+      <div class="quick-grp">
+        <span class="mut">قص البلاطة والترخيم (SLS لـ Uz):</span>
+        <div class="row" id="qSh">
+          <button class="btn sm" data-ov="V13">V13</button>
+          <button class="btn sm" data-ov="V23">V23</button>
+          <button class="btn sm" data-ov="VMax">Vmax</button>
+          <button class="btn sm" data-ov="Uz">Uz (mm)</button>
+          <button class="btn sm" data-ov="none">إخفاء</button>
+        </div>
+      </div>
+      <div class="quick-grp">
+        <span class="mut">قوى الكمرات وردود أفعال الأعمدة:</span>
+        <div class="row" id="qBm">
+          <button class="btn sm" data-bov="M3">M3-3</button>
+          <button class="btn sm" data-bov="V2">V2-2</button>
+          <button class="btn sm" data-bov="T">Torsion</button>
+          <button id="btnRxSide" class="btn sm">Fz (kN)</button>
+        </div>
+      </div>
+      <div class="bar" style="margin-top:8px">
+        <button id="btnF6" class="btn sm p">🧊 تشوّه 3D (F6)</button>
+        <button id="btnF8" class="btn sm">📈 عزوم الكمرات (F8)</button>
+      </div>
+      <div id="anSummary"><p class="mut">جاري تجهيز التحليل...</p></div>
+    </div>
+    <div id="tab-cfg" style="display:none">
+      <h3>المواد (BS 8110)</h3>
+      <div class="f"><label>fcu (MPa)</label><input id="inFcu" type="number" step="1" /></div>
+      <div class="f"><label>fy (MPa)</label><input id="inFy" type="number" step="10" /></div>
+      <div class="f"><label>γ (kN/m³)</label><input id="inGamma" type="number" step="0.5" /></div>
+      <div class="f"><label>ν (بواسون)</label><input id="inNu" type="number" step="0.05" /></div>
+      <div class="kv"><span>معامل المرونة Ec</span><b id="outEc">26.0 GPa</b></div>
+      <h3>تعديل سريع للبلاطات</h3>
+      <div class="f"><label>سمك البلاطة (mm)</label><input id="inSlabT" type="number" step="10" /></div>
+      <div class="f"><label>SDL (kN/m²)</label><input id="inSdl" type="number" step="0.5" /></div>
+      <div class="f"><label>Live (kN/m²)</label><input id="inLive" type="number" step="0.5" /></div>
+      <button id="btnApplyCfg" class="btn p" style="width:100%;margin-top:6px">تطبيق وإعادة التحليل</button>
+    </div>
+    <div id="tab-des" style="display:none">
+      <h3>تصميم الخرسانة المسلحة (BS 8110-97)</h3>
+      <div class="f"><label>غطاء الكمرات (mm)</label><input id="inBmCov" type="number" value="30" step="5" /></div>
+      <div class="f"><label>تسليح العمود %</label><input id="inColRho" type="number" value="1.0" step="0.2" /></div>
+      <div class="f"><label>معامل الترخيم αcr</label><input id="inLtf" type="number" value="2.0" step="0.2" /></div>
+      <div class="bar" style="margin-top:6px">
+        <button id="btnToggleDes" class="btn sm p">🧱 طبقة التسليح على المسقط</button>
+        <select id="desFaceSel" style="width:auto;font-size:12px">
+          <option value="both">علوي + سفلي</option>
+          <option value="bot">سفلي B1/B2</option>
+          <option value="top">علوي T1/T2</option>
+        </select>
+      </div>
+      <div id="desSummary"></div>
+      <div class="tabs" id="desSubTabs" style="margin-top:8px">
+        <button class="on" data-ds="slabs">بلاطات</button>
+        <button data-ds="beams">كمرات</button>
+        <button data-ds="cols">أعمدة</button>
+      </div>
+      <div id="desListBox" class="tbl-scroll" style="max-height:42vh"></div>
+    </div>
+    <div id="tab-bm" style="display:none">
+      <h3>فحص مخططات الكمرات (انقر 📊)</h3>
+      <div id="sideBeamTbl" class="tbl-scroll" style="max-height:56vh"></div>
+    </div>
+  </aside>
+  <section class="pn">
+    <div class="bar">
+      <span style="display:flex;gap:4px">
+        <button class="btn sm p" data-vm="2d">2D</button>
+        <button class="btn sm" data-vm="3d">3D</button>
+        <button class="btn sm" data-vm="split">2D+3D</button>
+      </span>
+      <span id="hdrMeta" class="mut"></span>
+      <span style="margin-inline-start:auto;display:flex;gap:4px;flex-wrap:wrap">
+        <button id="btnDesBar" class="btn sm">🧱 التسليح</button>
+        <button id="btnMesh" class="btn sm p">Mesh</button>
+        <button id="btnBmVal" class="btn sm p">قيم</button>
+        <button id="btnRx" class="btn sm">Fz</button>
+      </span>
+    </div>
+    <div class="ws-grid" id="wsGrid">
+      <div id="pane2d">
+        <div class="cv-wrap" id="wrap2d">
+          <canvas id="cv2d" style="display:block;touch-action:none"></canvas>
+          <div class="plan-tip" id="planTip"></div>
+          <div class="zoom">
+            <button class="btn" id="z2In">+</button>
+            <button class="btn" id="z2Out">−</button>
+            <button class="btn" id="z2Fit">⤢</button>
+            <button class="btn" id="z2Png" style="font-size:13px" title="حفظ PNG">📷</button>
+          </div>
+        </div>
+        <div class="status">
+          <span class="coord" id="stCoord">X 0.000 · Y 0.000</span>
+          <span id="stVal" style="font-weight:600;color:var(--ac)"></span>
+          <span class="mut">زر أيمن أو نقر مزدوج على أي كمرة لمخططات M3/V2/Uz/T</span>
+        </div>
+      </div>
+      <div id="pane3d" style="display:none">
+        <div class="v3d-bar">
+          <button class="btn sm" id="cIso">Iso 3D</button>
+          <button class="btn sm" id="cTop">Top</button>
+          <button class="btn sm" id="cFront">Front XZ</button>
+          <button class="btn sm" id="cSide">Side YZ</button>
+          <button class="btn sm p" id="btnExtrude">Extrude</button>
+          <label class="v3d-sc"><span id="scLbl">تضخيم (120×)</span><input id="scRange" type="range" min="0" max="600" step="10" value="120" /></label>
+          <button class="btn sm p" id="btnWire">Wire Shadow</button>
+          <button class="btn sm" id="btnAnim">▶ حركة التشوه</button>
+          <button class="btn sm" id="z3Png" style="margin-inline-start:auto">📷 PNG</button>
+        </div>
+        <div class="cv-wrap" id="wrap3d">
+          <canvas id="cv3d" style="display:block;touch-action:none;cursor:grab"></canvas>
+          <div class="zoom">
+            <button class="btn" id="z3In">+</button>
+            <button class="btn" id="z3Out">−</button>
+            <button class="btn" id="z3Fit">⤢</button>
+          </div>
+        </div>
+        <div class="status"><span class="mut">اسحب للتدوير ثلاثي الأبعاد · Shift+سحب للتحريك · عجلة الفأرة/إصبعان للتكبير</span></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Results Tables Modal (Ctrl+T) -->
+<div class="modal" id="tblModal">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="wh">
+      <span id="tblTitle">📋 جداول نتائج التحليل (Ctrl+T)</span>
+      <button class="btn" id="clsTbl">×</button>
+    </div>
+    <div class="tabs" id="tblTabs">
+      <button class="on" data-tk="slabSum">ملخص البلاطات</button>
+      <button data-tk="slabDes">تسليح البلاطات</button>
+      <button data-tk="beamDes">تسليح الكمرات</button>
+      <button data-tk="colDes">فحص الأعمدة</button>
+      <button data-tk="shells">عناصر البلاطات</button>
+      <button data-tk="beams">الكمرات</button>
+      <button data-tk="columns">ردود الأفعال</button>
+      <button data-tk="disp">الترخيم (Uz)</button>
+    </div>
+    <div class="bar" style="margin-bottom:8px">
+      <select id="tblCaseSel"></select>
+      <input id="tblSearch" placeholder="بحث (S15, B1, C4...)" style="width:160px" />
+      <span style="margin-inline-start:auto;display:flex;gap:6px">
+        <button id="btnCsv" class="btn sm">تصدير CSV</button>
+        <button id="btnModalXlsx" class="btn p sm">⬇ تصدير Excel (.xlsx)</button>
+      </span>
+    </div>
+    <div class="tbl-modal-box" id="tblBody"></div>
+    <div class="status" id="tblFoot" style="justify-content:space-between;margin-top:6px"></div>
+  </div>
+</div>
+
+<!-- Beam Diagrams Inspector Modal -->
+<div class="modal" id="bmModal">
+  <div class="sheet" style="max-width:680px" onclick="event.stopPropagation()">
+    <div class="wh">
+      <span id="bmTitle">📊 مخططات الكمرة</span>
+      <button class="btn" id="clsBm">×</button>
+    </div>
+    <div class="bar" style="margin-bottom:8px">
+      <select id="bmPick"></select>
+      <select id="bmCasePick"></select>
+      <button id="bmCsvBtn" class="btn sm" style="margin-inline-start:auto">تصدير محطات CSV</button>
+    </div>
+    <div id="bmCharts"></div>
+    <div class="scrubber">
+      <div class="kv"><span>موضع القياس على طول الكمرة (s)</span><b id="bmPosTxt">0.00 m</b></div>
+      <input id="bmRange" type="range" min="0" max="1" step="0.005" value="0.5" />
+      <div class="bar" style="justify-content:space-between;margin:4px 0 0" id="bmReadout"></div>
+    </div>
+  </div>
+</div>
+
+<!-- BS 8110 Step-by-Step Calculation Sheet Modal -->
+<div class="modal" id="calcModal">
+  <div class="sheet" style="max-width:720px" onclick="event.stopPropagation()">
+    <div class="wh">
+      <span id="calcTitle">📝 خطوات الحساب — BS 8110-97</span>
+      <button class="btn" id="clsCalc">×</button>
+    </div>
+    <div class="bar" style="margin-bottom:8px">
+      <select id="calcPick"></select>
+      <span class="mut" style="margin-inline-start:auto">BS 8110-97 · ULS / SLS</span>
+    </div>
+    <div id="calcBody"></div>
+  </div>
+</div>
+
+<!-- Saved Projects (IndexedDB Offline) Modal -->
+<div class="modal" id="savedModal">
+  <div class="sheet" style="max-width:720px" onclick="event.stopPropagation()">
+    <div class="wh">
+      <span>💾 مشاريعي المحفوظة محلياً (IndexedDB Offline)</span>
+      <button class="btn" id="clsSaved">×</button>
+    </div>
+    <div class="bar" style="margin-bottom:8px">
+      <input id="saveNameIn" placeholder="اسم المشروع للحفظ..." style="flex:1;min-width:160px" />
+      <button id="btnSaveDb" class="btn p">حفظ في مشاريعي</button>
+    </div>
+    <div class="tbl-modal-box" id="savedBody" style="max-height:46vh"></div>
+    <p class="mut" style="margin:8px 0 0">الحفظ التلقائي مفعّل محلياً في المتصفح بدون إنترنت.</p>
+  </div>
+</div>
+
+<!-- Verification & Benchmark Suite Modal -->
+<div class="modal" id="verModal">
+  <div class="sheet" style="max-width:860px" onclick="event.stopPropagation()">
+    <div class="wh">
+      <span>✓ شاشة المعايرة والاختبار القياسي (Verification & Benchmark Suite)</span>
+      <button class="btn" id="clsVer">×</button>
+    </div>
+    <div class="bar" style="margin-bottom:8px">
+      <button id="btnRunVer" class="btn p sm">▶ تشغيل اختبارات المعايرة</button>
+      <span id="verSummary" style="margin-inline-start:auto;font-size:13px"></span>
+    </div>
+    <div class="tbl-modal-box" id="verBody" style="max-height:54vh"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script>
+// ═══════════════════════════════════════════════════════════════
+// 1. Geometry, Benchmark & FEM Engine (MITC4 + ZZ Recovery + Hermite Beam)
+// ═══════════════════════════════════════════════════════════════
+const r3 = n => Math.round(n * 1000) / 1000;
+const r2 = n => Math.round(n * 100) / 100;
+const ecGPa = fcu => 20 + 0.2 * fcu;
+const same = (a, b, e = 1e-6) => Math.abs(a[0] - b[0]) < e && Math.abs(a[1] - b[1]) < e;
+const woodArmer = (m, m12) => m >= 0 ? m + Math.abs(m12) : m - Math.abs(m12);
+const fieldUnit = f => f === 'Uz' ? 'mm' : (f === 'V13' || f === 'V23' || f === 'VMax') ? 'kN/m' : 'kN·m/m';
+const fieldLabel = f => f === 'MxStar' ? 'Mx* (Wood-Armer)' : f === 'MyStar' ? 'My* (Wood-Armer)' : f;
+function signedArea(p){let a=0;for(let i=0;i<p.length;i++){const q=p[i],r=p[(i+1)%p.length];a+=q[0]*r[1]-r[0]*q[1]}return a/2}
+const ccw = p => signedArea(p) < 0 ? [...p].reverse() : p;
+function pointInPoly(pt, poly){let inside=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const[xi,yi]=poly[i],[xj,yj]=poly[j];if((yi>pt[1])!==(yj>pt[1])&&pt[0]<((xj-xi)*(pt[1]-yi))/(yj-yi)+xi)inside=!inside}return inside}
+function segDist(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],L2=dx*dx+dy*dy;const t=L2<1e-12?0:Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L2));const q=[a[0]+t*dx,a[1]+t*dy];return{d:Math.hypot(p[0]-q[0],p[1]-q[1]),q,t}}
+function beamLine(b){const dx=b.p2[0]-b.p1[0],dy=b.p2[1]-b.p1[1],L=Math.hypot(dx,dy)||1,nx=(-dy/L)*(b.offset||0),ny=(dx/L)*(b.offset||0);return[[b.p1[0]+nx,b.p1[1]+ny],[b.p2[0]+nx,b.p2[1]+ny]]}
+const rectPoly = (a, b) => {const x0=Math.min(a[0],b[0]),x1=Math.max(a[0],b[0]),y0=Math.min(a[1],b[1]),y1=Math.max(a[1],b[1]);return[[x0,y0],[x1,y0],[x1,y1],[x0,y1]]};
+
+function buildBenchmark(sdl = 2, live = 2){
+  const X=[0,4,7.2,12.4,16.9], Y=[0,1.5,6,10,13,17.5,19];
+  const R=[[X[0],X[1],0,6],[X[1],X[2],0,6],[X[2],X[3],0,6],[X[3],X[4],0,6],[X[0],X[1],6,10],[X[1],X[2],6,10],[X[2],X[3],6,10],[X[3],X[4],6,10],[X[0],X[1],10,13],[X[1],X[2],10,13],[X[2],X[3],10,13],[X[3],X[4],10,13],[X[0],X[2],13,17.5],[X[2],X[4],13,17.5],[X[0],X[2],17.5,19],[X[2],X[4],17.5,19]];
+  const slabs = R.map(([x0,x1,y0,y1],i)=>({id:'S'+(i+1),pts:rectPoly([x0,y0],[x1,y1]),section:'S200',sdl,live}));
+  const openings = [[[4.4,6.5],[6.8,9.5]],[[2.9,11],[3.9,12]],[[11.3,11],[12.3,12]]].map((r,i)=>({id:'O'+(i+1),pts:rectPoly(r[0],r[1])}));
+  const sup=slabs.slice(0,14),verts=slabs.flatMap(s=>s.pts),seen=new Set(),segs=[];
+  for(const s of sup)for(let i=0;i<4;i++){
+    const a=s.pts[i],b=s.pts[(i+1)%4];
+    const cuts=verts.filter(v=>!same(v,a)&&!same(v,b)&&segDist(v,a,b).d<1e-6).concat([a,b]);
+    cuts.sort((u,v)=>Math.hypot(u[0]-a[0],u[1]-a[1])-Math.hypot(v[0]-a[0],v[1]-a[1]));
+    for(let k=0;k<cuts.length-1;k++){const p=cuts[k],q=cuts[k+1],key=[p,q].map(t=>t.map(r3).join(',')).sort().join('|');if(!seen.has(key)){seen.add(key);segs.push([p,q])}}
+  }
+  const beams=segs.map(([p,q],i)=>({id:'B'+(i+1),p1:p,p2:q,offset:0,section:'B300x600',lineLoad:0}));
+  const nm=new Map();segs.forEach(s=>s.forEach(p=>nm.set(p.map(r3).join(','),p)));
+  const columns=[...nm.values()].sort((a,b)=>a[1]-b[1]||a[0]-b[0]).map((p,i)=>({id:'C'+(i+1),x:p[0],y:p[1],section:'C300x600'}));
+  return {
+    name:'مشروع معياري 16.9 × 19 m',
+    grid:{mode:'ordinates',x:[['A',0],['B',4],['C',7.2],['D',12.4],['E',16.9]].map(([name,v])=>({name,v})),y:[['7',0],['6',1.5],['5',6],['4',10],['3',13],['2',17.5],['1',19]].map(([name,v])=>({name,v}))},
+    materials:{fcu:30,fy:460,gamma:25,nu:0.2},
+    sections:{slabs:[{name:'S200',type:'Shell-Thin',t:200,cover:25}],beams:[{name:'B300x600',b:300,h:600}],columns:[{name:'C300x600',b:300,h:600,height:3000,support:'Fixed'}]},
+    patterns:[{name:'Dead',type:'Dead',selfWeight:1},{name:'SuperDead',type:'SuperDead',selfWeight:0},{name:'Live',type:'Live',selfWeight:0}],
+    combos:[{name:'ULS',factors:{Dead:1.4,SuperDead:1.4,Live:1.6}},{name:'SLS',factors:{Dead:1,SuperDead:1,Live:1}}],
+    elements:{columns,beams,slabs,openings}
+  };
+}
+
+const INV_S3 = 1/Math.sqrt(3), GP2=[-INV_S3, INV_S3];
+function rectTorsionJ(b,h){const a=Math.min(b,h),c=Math.max(b,h),r=a/c;return((1/3)-0.21*r*(1-r**4/12))*a*a*a*c}
+function colRotK(E,b,h,H,sup){const f=sup==='Fixed'?4:3;return{kx:f*E*(b*h**3/12)/H,ky:f*E*(h*b**3/12)/H}}
+function q4Shape(xi,eta){return{N:[.25*(1-xi)*(1-eta),.25*(1+xi)*(1-eta),.25*(1+xi)*(1+eta),.25*(1-xi)*(1+eta)],dxi:[-.25*(1-eta),.25*(1-eta),.25*(1+eta),-.25*(1+eta)],deta:[-.25*(1-xi),-.25*(1+xi),.25*(1+xi),.25*(1-xi)]}}
+function q4Jac(co,dxi,deta){let j00=0,j01=0,j10=0,j11=0;for(let i=0;i<4;i++){j00+=dxi[i]*co[i][0];j01+=dxi[i]*co[i][1];j10+=deta[i]*co[i][0];j11+=deta[i]*co[i][1]}const det=j00*j11-j01*j10;return{j00,j01,j10,j11,det,inv00:j11/det,inv01:-j01/det,inv10:-j10/det,inv11:j00/det}}
+function mitc4Cov(co,xi,eta,comp){const{N,dxi,deta}=q4Shape(xi,eta),J=q4Jac(co,dxi,deta),row=new Float64Array(12);for(let i=0;i<4;i++){if(comp===0){row[3*i]=dxi[i];row[3*i+1]=-J.j01*N[i];row[3*i+2]=J.j00*N[i]}else{row[3*i]=deta[i];row[3*i+1]=-J.j11*N[i];row[3*i+2]=J.j10*N[i]}}return row}
+function mitc4KL(co,E,nu,t){
+  const D0=E*t**3/(12*(1-nu*nu)),d11=D0,d12=D0*nu,d33=D0*.5*(1-nu),Ds=(5/6)*(E/(2*(1+nu)))*t;
+  const gA=mitc4Cov(co,0,-1,0),gC=mitc4Cov(co,0,1,0),gD=mitc4Cov(co,-1,0,1),gB=mitc4Cov(co,1,0,1);
+  const Ke=new Float64Array(144),Fe=new Float64Array(12),Bb0=new Float64Array(12),Bb1=new Float64Array(12),Bb2=new Float64Array(12),Bs0=new Float64Array(12),Bs1=new Float64Array(12);
+  for(const xi of GP2)for(const eta of GP2){
+    const{N,dxi,deta}=q4Shape(xi,eta),J=q4Jac(co,dxi,deta);Bb0.fill(0);Bb1.fill(0);Bb2.fill(0);
+    for(let i=0;i<4;i++){const dx=J.inv00*dxi[i]+J.inv01*deta[i],dy=J.inv10*dxi[i]+J.inv11*deta[i];Bb0[3*i+2]=dx;Bb1[3*i+1]=-dy;Bb2[3*i+1]=-dx;Bb2[3*i+2]=dy;Fe[3*i]+=N[i]*J.det}
+    const wA=.5*(1-eta),wC=.5*(1+eta),wD=.5*(1-xi),wB=.5*(1+xi);
+    for(let k=0;k<12;k++){const bx=wA*gA[k]+wC*gC[k],be=wD*gD[k]+wB*gB[k];Bs0[k]=J.inv00*bx+J.inv01*be;Bs1[k]=J.inv10*bx+J.inv11*be}
+    for(let a=0;a<12;a++){const db0=d11*Bb0[a]+d12*Bb1[a],db1=d12*Bb0[a]+d11*Bb1[a],db2=d33*Bb2[a],sa0=Ds*Bs0[a],sa1=Ds*Bs1[a];for(let b=a;b<12;b++){const v=(db0*Bb0[b]+db1*Bb1[b]+db2*Bb2[b]+sa0*Bs0[b]+sa1*Bs1[b])*J.det;Ke[a*12+b]+=v;if(b!==a)Ke[b*12+a]+=v}}
+  }
+  return{Ke,Fe};
+}
+function mitc4At(co,E,nu,t,ue,xi,eta){
+  const D0=E*t**3/(12*(1-nu*nu)),Ds=(5/6)*(E/(2*(1+nu)))*t,{dxi,deta}=q4Shape(xi,eta),J=q4Jac(co,dxi,deta);
+  let kxx=0,kyy=0,kxy=0;
+  for(let i=0;i<4;i++){const dx=J.inv00*dxi[i]+J.inv01*deta[i],dy=J.inv10*dxi[i]+J.inv11*deta[i];kxx+=dx*ue[3*i+2];kyy+=-dy*ue[3*i+1];kxy+=dy*ue[3*i+2]-dx*ue[3*i+1]}
+  const gA=mitc4Cov(co,0,-1,0),gC=mitc4Cov(co,0,1,0),gD=mitc4Cov(co,-1,0,1),gB=mitc4Cov(co,1,0,1);
+  const wA=.5*(1-eta),wC=.5*(1+eta),wD=.5*(1-xi),wB=.5*(1+xi);
+  let gx=0,ge=0;for(let k=0;k<12;k++){gx+=(wA*gA[k]+wC*gC[k])*ue[k];ge+=(wD*gD[k]+wB*gB[k])*ue[k]}
+  return{M11:-D0*(kxx+nu*kyy),M22:-D0*(nu*kxx+kyy),M12:-D0*.5*(1-nu)*kxy,V13:Ds*(J.inv00*gx+J.inv01*ge),V23:Ds*(J.inv10*gx+J.inv11*ge)};
+}
+function mitc4Corners(co,E,nu,t,ue){
+  const s3=Math.sqrt(3), gp=[[-INV_S3,-INV_S3],[INV_S3,-INV_S3],[INV_S3,INV_S3],[-INV_S3,INV_S3]].map(([a,b])=>mitc4At(co,E,nu,t,ue,a,b));
+  return [[-1,-1],[1,-1],[1,1],[-1,1]].map(([cx,cy])=>{
+    const {N}=q4Shape(cx*s3,cy*s3), o=[0,0,0,0,0];
+    for(let k=0;k<4;k++){o[0]+=N[k]*gp[k].M11;o[1]+=N[k]*gp[k].M22;o[2]+=N[k]*gp[k].M12;o[3]+=N[k]*gp[k].V13;o[4]+=N[k]*gp[k].V23}
+    return o;
+  });
+}
+function recoverNodal(nodes, elemNodes, areas, corners, centres, nf){
+  const nN=nodes.length, out=Array.from({length:nf},()=>new Float64Array(nN));
+  const nodeElems=Array.from({length:nN},()=>[]), edgeCnt=new Map();
+  elemNodes.forEach((en,e)=>{for(let i=0;i<en.length;i++){nodeElems[en[i]].push({e,k:i});const a=en[i],b=en[(i+1)%en.length],k=a<b?a+'_'+b:b+'_'+a;edgeCnt.set(k,(edgeCnt.get(k)||0)+1)}});
+  const bnd=new Uint8Array(nN);for(const[k,c]of edgeCnt)if(c===1){const[a,b]=k.split('_').map(Number);bnd[a]=bnd[b]=1}
+  const cache=new Map();
+  const fitPatch=n=>{
+    if(cache.has(n))return cache.get(n);
+    if(nodeElems[n].length<3){cache.set(n,null);return null}
+    const xn=nodes[n].x,yn=nodes[n].y,M=new Array(9).fill(0),R=Array.from({length:nf},()=>[0,0,0]);
+    for(const{e}of nodeElems[n]){const c=centres[e],p=[1,c.x-xn,c.y-yn];for(let i=0;i<3;i++){for(let j=0;j<3;j++)M[3*i+j]+=p[i]*p[j];for(let f=0;f<nf;f++)R[f][i]+=p[i]*c.v[f]}}
+    for(let c=0;c<3;c++){let piv=c;for(let r=c+1;r<3;r++)if(Math.abs(M[3*r+c])>Math.abs(M[3*piv+c]))piv=r;if(Math.abs(M[3*piv+c])<1e-9){cache.set(n,null);return null}if(piv!==c){for(let k=0;k<3;k++){const t=M[3*c+k];M[3*c+k]=M[3*piv+k];M[3*piv+k]=t}for(const r of R){const t=r[c];r[c]=r[piv];r[piv]=t}}for(let r=c+1;r<3;r++){const fac=M[3*r+c]/M[3*c+c];for(let k=c;k<3;k++)M[3*r+k]-=fac*M[3*c+k];for(const rr of R)rr[r]-=fac*rr[c]}}
+    const res=R.map(r=>{const x=new Float64Array(3);for(let i=2;i>=0;i--){let s=r[i];for(let k=i+1;k<3;k++)s-=M[3*i+k]*x[k];x[i]=s/M[3*i+i]}return x});
+    cache.set(n,res);return res;
+  };
+  for(let n=0;n<nN;n++){
+    if(!nodeElems[n].length)continue;
+    if(bnd[n]){
+      let best=-1,bd=1e9;
+      for(const{e}of nodeElems[n])for(const m of elemNodes[e]){if(m===n||bnd[m])continue;const d=Math.hypot(nodes[m].x-nodes[n].x,nodes[m].y-nodes[n].y);if(d<bd){bd=d;best=m}}
+      const cf=best>=0?fitPatch(best):null;
+      if(cf){const dx=nodes[n].x-nodes[best].x,dy=nodes[n].y-nodes[best].y;for(let f=0;f<nf;f++)out[f][n]=cf[f][0]+cf[f][1]*dx+cf[f][2]*dy;continue}
+    }
+    let ws=0;for(const{e,k}of nodeElems[n]){ws+=areas[e];for(let f=0;f<nf;f++)out[f][n]+=corners[e][k][f]*areas[e]}
+    if(ws>0)for(let f=0;f<nf;f++)out[f][n]/=ws;
+  }
+  return out;
+}
+function beamKL(p1,p2,E,nu,b,h){
+  const dx=p2[0]-p1[0],dy=p2[1]-p1[1],L=Math.hypot(dx,dy),c=dx/L,s=dy/L,EI=E*(b*h**3/12),GJ=(E/(2*(1+nu)))*rectTorsionJ(b,h),L2=L*L,L3=L2*L;
+  const Kloc=new Float64Array(36),set=(i,j,v)=>{Kloc[i*6+j]=v;Kloc[j*6+i]=v};
+  const k11=12*EI/L3,k12=-6*EI/L2,k22=4*EI/L,k24=2*EI/L,kt=GJ/L;
+  set(0,0,k11);set(0,2,k12);set(0,3,-k11);set(0,5,k12);set(2,2,k22);set(2,3,-k12);set(2,5,k24);set(3,3,k11);set(3,5,-k12);set(5,5,k22);set(1,1,kt);set(1,4,-kt);set(4,4,kt);
+  const Floc=new Float64Array([L/2,0,-L2/12,L/2,0,L2/12]),T=new Float64Array(36);
+  T[0]=1;T[7]=c;T[8]=s;T[13]=-s;T[14]=c;T[21]=1;T[28]=c;T[29]=s;T[34]=-s;T[35]=c;
+  const tmp=new Float64Array(36),Ke=new Float64Array(36),Fe=new Float64Array(6);
+  for(let i=0;i<6;i++)for(let j=0;j<6;j++){let sm=0;for(let k=0;k<6;k++)sm+=Kloc[i*6+k]*T[k*6+j];tmp[i*6+j]=sm}
+  for(let i=0;i<6;i++)for(let j=0;j<6;j++){let sm=0;for(let k=0;k<6;k++)sm+=T[k*6+i]*tmp[k*6+j];Ke[i*6+j]=sm}
+  for(let i=0;i<6;i++){let sm=0;for(let k=0;k<6;k++)sm+=T[k*6+i]*Floc[k];Fe[i]=sm}
+  return{Ke,Fe,Kloc,Floc,c,s,L,EI};
+}
+function rcmOrder(n,adj){
+  const vis=new Uint8Array(n),deg=Int32Array.from(adj,a=>a.length),ord=new Int32Array(n);let op=0;
+  const byDeg=Array.from({length:n},(_,i)=>i).sort((a,b)=>deg[a]-deg[b]);
+  for(const st of byDeg){if(vis[st])continue;const seen=new Uint8Array(n);let lvl=[st],last=lvl;seen[st]=1;while(lvl.length){last=lvl;const nx=[];for(const u of lvl)for(const v of adj[u])if(!seen[v]&&!vis[v]){seen[v]=1;nx.push(v)}lvl=nx}let rt=last[0];for(const u of last)if(deg[u]<deg[rt])rt=u;const comp=[],q=[rt];vis[rt]=1;for(let h=0;h<q.length;h++){const u=q[h];comp.push(u);const nb=adj[u].filter(v=>!vis[v]).sort((a,b)=>deg[a]-deg[b]);for(const v of nb){vis[v]=1;q.push(v)}}for(let i=comp.length-1;i>=0;i--)ord[op++]=comp[i]}
+  return ord;
+}
+class Skyline{
+  constructor(n,h){this.n=n;this.d=new Int32Array(n+1);let mh=0;for(let j=0;j<n;j++){if(h[j]>mh)mh=h[j];this.d[j+1]=this.d[j]+h[j]+1}this.maxH=mh;this.A=new Float64Array(this.d[n])}
+  add(i,j,v){if(!v)return;if(i>j){const t=i;i=j;j=t}this.A[this.d[j+1]-1-(j-i)]+=v}
+  factor(){
+    const{n,A,d}=this;let md=0;for(let j=0;j<n;j++){const v=A[d[j+1]-1];if(v>md)md=v}const tol=Math.max(md*1e-13,1e-18);
+    for(let j=0;j<n;j++){
+      const dj=d[j+1]-1,hj=dj-d[j],topJ=j-hj;
+      for(let i=topJ;i<j;i++){const di=d[i+1]-1,hi=di-d[i],ks=Math.max(i-hi,topJ);if(ks<i){let pI=di-(i-ks),pJ=dj-(j-ks),sm=0;while(pI<di)sm+=A[pI++]*A[pJ++];A[dj-(j-i)]-=sm}}
+      let dv=A[dj];for(let i=topJ;i<j;i++){const p=dj-(j-i),u=A[p],l=u/A[d[i+1]-1];A[p]=l;dv-=l*u}
+      if(!Number.isFinite(dv)||dv<=tol)throw new Error('المصفوفة غير مستقرة عند الدرجة '+j);
+      A[dj]=dv;
+    }
+  }
+  solve(rhs){
+    const{n,A,d}=this,x=new Float64Array(rhs);
+    for(let j=0;j<n;j++){const dj=d[j+1]-1,hj=dj-d[j];let sm=x[j],p=dj-hj;for(let i=j-hj;i<j;i++)sm-=A[p++]*x[i];x[j]=sm}
+    for(let j=0;j<n;j++)x[j]/=A[d[j+1]-1];
+    for(let j=n-1;j>=0;j--){const xj=x[j];if(!xj)continue;const dj=d[j+1]-1,hj=dj-d[j];let p=dj-hj;for(let i=j-hj;i<j;i++)x[i]-=A[p++]*xj}
+    return x;
+  }
+}
+
+function runFEM(project, meshSize){
+  const t0=performance.now();
+  const {slabs,beams,columns,openings}=project.elements;
+  if(!columns.length)throw new Error('لا توجد أعمدة لإسناد النموذج');
+  const uq=vals=>{const s=[...vals].sort((a,b)=>a-b),o=[];for(const v of s)if(!o.length||v-o[o.length-1]>1e-3)o.push(r3(v));return o};
+  const ref=(br,hm)=>{const o=[];for(let i=0;i<br.length-1;i++){const a=br[i],b=br[i+1],sp=b-a,n=Math.max(1,Math.ceil(sp/hm-1e-6));for(let k=0;k<n;k++)o.push(r3(a+sp*k/n))}if(br.length)o.push(r3(br[br.length-1]));return uq(o)};
+  const rx=project.grid.x.map(a=>a.v),ry=project.grid.y.map(a=>a.v);
+  for(const s of slabs)for(const[x,y]of s.pts){rx.push(x);ry.push(y)}
+  for(const o of openings)for(const[x,y]of o.pts){rx.push(x);ry.push(y)}
+  for(const c of columns){rx.push(c.x);ry.push(c.y)}
+  const blines=beams.map(b=>({b,line:beamLine(b)}));
+  for(const{line:[p1,p2]}of blines){rx.push(p1[0],p2[0]);ry.push(p1[1],p2[1])}
+  const xs=ref(uq(rx),meshSize),ys=ref(uq(ry),meshSize);
+  const nodes=[],nmap=new Map();
+  const getN=(x,y)=>{const a=r3(x),b=r3(y),k=a.toFixed(3)+','+b.toFixed(3);let id=nmap.get(k);if(id===undefined){id=nodes.length;nodes.push({id,x:a,y:b});nmap.set(k,id)}return id};
+  const sMap=new Map(project.sections.slabs.map(s=>[s.name,s])),bMap=new Map(project.sections.beams.map(b=>[b.name,b])),cMap=new Map(project.sections.columns.map(c=>[c.name,c]));
+  const inOp=pt=>openings.some(o=>pointInPoly(pt,o.pts));
+  const shells=[],used=new Set();
+  for(const sl of slabs){
+    const sec=sMap.get(sl.section)||project.sections.slabs[0],tM=sec.t/1000,poly=ccw(sl.pts);
+    for(let j=0;j<ys.length-1;j++)for(let i=0;i<xs.length-1;i++){
+      const ck=i+','+j;if(used.has(ck))continue;
+      const x0=xs[i],x1=xs[i+1],y0=ys[j],y1=ys[j+1],cx=.5*(x0+x1),cy=.5*(y0+y1);
+      if(!pointInPoly([cx,cy],poly)||inOp([cx,cy]))continue;
+      used.add(ck);
+      shells.push({id:shells.length,slabId:sl.id,section:sl.section,nodes:[getN(x0,y0),getN(x1,y0),getN(x1,y1),getN(x0,y1)],area:(x1-x0)*(y1-y0),cx,cy,t:tM,sdl:sl.sdl,live:sl.live});
+    }
+  }
+  const bSegs=[];
+  for(const{b,line:[p1,p2]}of blines){
+    const sec=bMap.get(b.section)||project.sections.beams[0],totL=Math.hypot(p2[0]-p1[0],p2[1]-p1[1]);if(totL<1e-4)continue;
+    getN(p1[0],p1[1]);getN(p2[0],p2[1]);
+    const hits=[];for(const nd of nodes){const sd=segDist([nd.x,nd.y],p1,p2);if(sd.d<=2e-3)hits.push({t:sd.t,id:nd.id})}
+    hits.sort((a,z)=>a.t-z.t);const ch=[];for(const h of hits){const sp=h.t*totL;if(!ch.length||sp-ch[ch.length-1].s>1e-4)ch.push({s:sp,id:h.id})}
+    for(let k=0;k<ch.length-1;k++){const a=ch[k],z=ch[k+1],L=z.s-a.s;if(L>1e-4)bSegs.push({id:bSegs.length,beamId:b.id,section:b.section,n1:a.id,n2:z.id,s0:a.s,L,b:sec.b/1000,h:sec.h/1000,lineLoad:b.lineLoad||0})}
+  }
+  const cols=columns.map(c=>{const sec=cMap.get(c.section)||project.sections.columns[0];return{columnId:c.id,section:c.section,node:getN(c.x,c.y),b:sec.b/1000,h:sec.h/1000,height:sec.height/1000,support:sec.support}});
+  const nn=nodes.length,ndof=3*nn,E=ecGPa(project.materials.fcu)*1e6,nu=project.materials.nu,gam=project.materials.gamma;
+  const adj=Array.from({length:nn},()=>new Set());
+  for(const sh of shells)for(let i=0;i<4;i++)for(let j=i+1;j<4;j++){adj[sh.nodes[i]].add(sh.nodes[j]);adj[sh.nodes[j]].add(sh.nodes[i])}
+  for(const bm of bSegs){adj[bm.n1].add(bm.n2);adj[bm.n2].add(bm.n1)}
+  const ord=rcmOrder(nn,adj.map(s=>[...s])),fixW=new Uint8Array(nn);for(const c of cols)fixW[c.node]=1;
+  const dmap=new Int32Array(ndof).fill(-1);let free=0;
+  for(let k=0;k<nn;k++){const nd=ord[k];if(!fixW[nd])dmap[3*nd]=free++;dmap[3*nd+1]=free++;dmap[3*nd+2]=free++}
+  const ch=new Int32Array(free),reg=ds=>{let mn=free,eqs=[];for(const d of ds){const e=dmap[d];if(e>=0){eqs.push(e);if(e<mn)mn=e}}for(const e of eqs){const h=e-mn;if(h>ch[e])ch[e]=h}};
+  for(const sh of shells)reg(sh.nodes.flatMap(n=>[3*n,3*n+1,3*n+2]));
+  for(const bm of bSegs)reg([3*bm.n1,3*bm.n1+1,3*bm.n1+2,3*bm.n2,3*bm.n2+1,3*bm.n2+2]);
+  const sky=new Skyline(free,ch),cIdx=new Map(),cNds=[];
+  for(const c of cols)if(!cIdx.has(c.node)){cIdx.set(c.node,cNds.length);cNds.push(c.node)}
+  const rMaps=cNds.map(()=>new Map());
+  const addK=(d1,d2,v)=>{const e1=dmap[d1],e2=dmap[d2];if(e1>=0&&e2>=0){if(e1<=e2)sky.add(e1,e2,v)}else if(e1<0&&e2>=0){const ci=cIdx.get(Math.floor(d1/3));if(ci!==undefined)rMaps[ci].set(d2,(rMaps[ci].get(d2)||0)+v)}};
+  const FFull={},appTot={};for(const p of project.patterns){FFull[p.name]=new Float64Array(ndof);appTot[p.name]=0}
+  const shCo=[];
+  for(const sh of shells){
+    const co=sh.nodes.map(id=>[nodes[id].x,nodes[id].y]);shCo.push(co);
+    const{Ke,Fe}=mitc4KL(co,E,nu,sh.t),ds=sh.nodes.flatMap(n=>[3*n,3*n+1,3*n+2]);
+    for(let a=0;a<12;a++)for(let b=0;b<12;b++)addK(ds[a],ds[b],Ke[a*12+b]);
+    for(const p of project.patterns){let q=0;if(p.selfWeight)q+=p.selfWeight*gam*sh.t;if(p.type==='SuperDead')q+=sh.sdl;if(p.type==='Live')q+=sh.live;if(!q)continue;const f=FFull[p.name];for(let a=0;a<12;a++)f[ds[a]]+=-q*Fe[a];appTot[p.name]+=q*sh.area}
+  }
+  const bmM=[];
+  for(const bm of bSegs){
+    const m=beamKL([nodes[bm.n1].x,nodes[bm.n1].y],[nodes[bm.n2].x,nodes[bm.n2].y],E,nu,bm.b,bm.h);bmM.push(m);
+    const ds=[3*bm.n1,3*bm.n1+1,3*bm.n1+2,3*bm.n2,3*bm.n2+1,3*bm.n2+2];
+    for(let a=0;a<6;a++)for(let b=0;b<6;b++)addK(ds[a],ds[b],m.Ke[a*6+b]);
+    for(const p of project.patterns){let w=0;if(p.selfWeight)w+=p.selfWeight*gam*bm.b*bm.h;if(p.type==='SuperDead')w+=bm.lineLoad;if(!w)continue;const f=FFull[p.name];for(let a=0;a<6;a++)f[ds[a]]+=-w*m.Fe[a];appTot[p.name]+=w*bm.L}
+  }
+  const cSpr=cols.map(c=>{const k=colRotK(E,c.b,c.h,c.height,c.support);sky.add(dmap[3*c.node+1],dmap[3*c.node+1],k.kx);sky.add(dmap[3*c.node+2],dmap[3*c.node+2],k.ky);return k});
+  sky.factor();
+  const uPat={};
+  for(const p of project.patterns){const rhs=new Float64Array(free),ff=FFull[p.name];for(let d=0;d<ndof;d++)if(dmap[d]>=0)rhs[dmap[d]]=ff[d];const ur=sky.solve(rhs),uf=new Float64Array(ndof);for(let d=0;d<ndof;d++)if(dmap[d]>=0)uf[d]=ur[dmap[d]];uPat[p.name]=uf}
+  const bGr=new Map();bSegs.forEach((b,i)=>{const a=bGr.get(b.beamId)||[];a.push(i);bGr.set(b.beamId,a)});
+  const build=(name,factors)=>{
+    const u=new Float64Array(ndof),f=new Float64Array(ndof);let app=0;
+    for(const[pn,fac]of Object.entries(factors)){if(!fac||!uPat[pn])continue;const up=uPat[pn],fp=FFull[pn];for(let i=0;i<ndof;i++){u[i]+=fac*up[i];f[i]+=fac*fp[i]}app+=fac*appTot[pn]}
+    const nodalW=new Float64Array(nn);let minW=0;for(let i=0;i<nn;i++){nodalW[i]=u[3*i]*1000;if(nodalW[i]<minW)minW=nodalW[i]}
+    let maxM11=-1e9,minM11=1e9,maxM22=-1e9,minM22=1e9,maxV=0;
+    const corners=[], centres=[];
+    const shRes=shells.map((sh,idx)=>{
+      const ue=new Float64Array(12);for(let i=0;i<4;i++){const n=sh.nodes[i];ue[3*i]=u[3*n];ue[3*i+1]=u[3*n+1];ue[3*i+2]=u[3*n+2]}
+      const sf=mitc4At(shCo[idx],E,nu,sh.t,ue,0,0),avg=.5*(sf.M11+sf.M22),rad=Math.hypot(.5*(sf.M11-sf.M22),sf.M12),VMax=Math.hypot(sf.V13,sf.V23);
+      if(sf.M11>maxM11)maxM11=sf.M11;if(sf.M11<minM11)minM11=sf.M11;if(sf.M22>maxM22)maxM22=sf.M22;if(sf.M22<minM22)minM22=sf.M22;if(VMax>maxV)maxV=VMax;
+      centres.push({x:sh.cx,y:sh.cy,v:[sf.M11,sf.M22,sf.M12,sf.V13,sf.V23]});
+      corners.push(mitc4Corners(shCo[idx],E,nu,sh.t,ue));
+      return{elemId:sh.id,slabId:sh.slabId,cx:sh.cx,cy:sh.cy,M11:sf.M11,M22:sf.M22,M12:sf.M12,MMax:avg+rad,MMin:avg-rad,V13:sf.V13,V23:sf.V23,VMax};
+    });
+    const [nodalM11,nodalM22,nodalM12,nodalV13,nodalV23]=shells.length?recoverNodal(nodes,shells.map(s=>s.nodes),shells.map(s=>s.area),corners,centres,5):Array.from({length:5},()=>new Float64Array(nn));
+    const nodalVMax=new Float64Array(nn);for(let i=0;i<nn;i++)nodalVMax[i]=Math.hypot(nodalV13[i],nodalV23[i]);
+    const bmRes=[];
+    for(const[bid,idxs]of bGr.entries()){
+      idxs.sort((a,b)=>bSegs[a].s0-bSegs[b].s0);
+      let mxM=-1e9,mnM=1e9,mxV=0,mxT=0,totL=0;const stations=[];
+      for(const si of idxs){
+        const sg=bSegs[si],m=bmM[si];totL=Math.max(totL,sg.s0+sg.L);
+        let wd=0;for(const p of project.patterns){const fc=factors[p.name]||0;if(p.selfWeight)wd+=fc*p.selfWeight*gam*sg.b*sg.h;if(p.type==='SuperDead')wd+=fc*sg.lineLoad}
+        const ug=[u[3*sg.n1],u[3*sg.n1+1],u[3*sg.n1+2],u[3*sg.n2],u[3*sg.n2+1],u[3*sg.n2+2]];
+        const ul=[ug[0],m.c*ug[1]+m.s*ug[2],-m.s*ug[1]+m.c*ug[2],ug[3],m.c*ug[4]+m.s*ug[5],-m.s*ug[4]+m.c*ug[5]];
+        const fe=new Float64Array(6);for(let i=0;i<6;i++){let sm=m.Floc[i]*wd;for(let j=0;j<6;j++)sm+=m.Kloc[i*6+j]*ul[j];fe[i]=sm}
+        const V1=fe[0],M1=fe[2],T=-fe[1],w1=ul[0],th1=-ul[2],w2=ul[3],th2=-ul[5],bub=m.EI>1e-12?(-wd*sg.L**4)/(24*m.EI):0;
+        for(const xi of[0,0.5,1]){
+          const pos=sg.L*xi,xi2=xi*xi,xi3=xi2*xi,V=V1-wd*pos,M=M1+V1*pos-0.5*wd*pos*pos;
+          const uz=((1-3*xi2+2*xi3)*w1+sg.L*(xi-2*xi2+xi3)*th1+(3*xi2-2*xi3)*w2+sg.L*(-xi2+xi3)*th2+bub*xi2*(1-xi)*(1-xi))*1000;
+          stations.push({s:sg.s0+pos,V2:V,M3:M,T,Uz:uz});
+          if(M>mxM)mxM=M;if(M<mnM)mnM=M;if(Math.abs(V)>mxV)mxV=Math.abs(V);if(Math.abs(T)>mxT)mxT=Math.abs(T);
+        }
+      }
+      bmRes.push({beamId:bid,section:bSegs[idxs[0]].section,length:totL,stations,maxM3:mxM,minM3:mnM,maxV2:mxV,maxT:mxT});
+    }
+    let rxSum=0,maxFz=0;
+    const colRes=cols.map((c,i)=>{
+      const ci=cIdx.get(c.node);let ku=0;for(const[d2,kv]of rMaps[ci].entries())ku+=kv*u[d2];
+      const Fz=ku-f[3*c.node],Mx=cSpr[i].kx*u[3*c.node+1],My=cSpr[i].ky*u[3*c.node+2];
+      rxSum+=Fz;if(Math.abs(Fz)>maxFz)maxFz=Math.abs(Fz);
+      return{columnId:c.columnId,section:c.section,x:nodes[c.node].x,y:nodes[c.node].y,Fz,Mx,My};
+    });
+    const errPct=Math.abs(app)>1e-6?Math.abs(rxSum-app)/Math.abs(app)*100:0;
+    return{name,nodalW,nodalM11,nodalM22,nodalM12,nodalV13,nodalV23,nodalVMax,shells:shRes,beams:bmRes,columns:colRes,eq:{app,rx:rxSum,errPct},sum:{minW,maxM11,minM11,maxM22,minM22,maxV,maxFz}};
+  };
+  const cases={},order=[];
+  for(const c of project.combos){cases[c.name]=build(c.name,c.factors);order.push(c.name)}
+  for(const p of project.patterns){cases[p.name]=build(p.name,{[p.name]:1});order.push(p.name)}
+  return{ms:Math.round(performance.now()-t0),meshSize,nodes,shells,beams:bSegs,cols,free,maxH:sky.maxH,cases,order};
+}
+
+function getNodalArr(ac, f){
+  if(f==='Uz')return ac.nodalW;if(f==='M11')return ac.nodalM11;if(f==='M22')return ac.nodalM22;if(f==='M12')return ac.nodalM12;
+  if(f==='V13')return ac.nodalV13;if(f==='V23')return ac.nodalV23;if(f==='VMax')return ac.nodalVMax;
+  const n=ac.nodalW.length,out=new Float64Array(n);
+  for(let i=0;i<n;i++){
+    const m11=ac.nodalM11[i],m22=ac.nodalM22[i],m12=ac.nodalM12[i];
+    if(f==='MxStar')out[i]=woodArmer(m11,m12);else if(f==='MyStar')out[i]=woodArmer(m22,m12);
+    else{const avg=.5*(m11+m22),rad=Math.hypot(.5*(m11-m22),m12);out[i]=f==='MMax'?avg+rad:avg-rad}
+  }
+  return out;
+}
+function evalQ4(x,y,pts,nds,arr){
+  let u=.5,v=.5;const[p0,p1,p2,p3]=pts;
+  for(let it=0;it<4;it++){
+    const n0=(1-u)*(1-v),n1=u*(1-v),n2=u*v,n3=(1-u)*v;
+    const rx=n0*p0[0]+n1*p1[0]+n2*p2[0]+n3*p3[0]-x, ry=n0*p0[1]+n1*p1[1]+n2*p2[1]+n3*p3[1]-y;
+    const j00=-(1-v)*p0[0]+(1-v)*p1[0]+v*p2[0]-v*p3[0], j01=-(1-u)*p0[0]-u*p1[0]+u*p2[0]+(1-u)*p3[0];
+    const j10=-(1-v)*p0[1]+(1-v)*p1[1]+v*p2[1]-v*p3[1], j11=-(1-u)*p0[1]-u*p1[1]+u*p2[1]+(1-u)*p3[1];
+    const det=j00*j11-j01*j10;if(Math.abs(det)<1e-12)break;
+    u=Math.max(0,Math.min(1,u-(j11*rx-j01*ry)/det));v=Math.max(0,Math.min(1,v-(-j10*rx+j00*ry)/det));
+  }
+  return (1-u)*(1-v)*arr[nds[0]]+u*(1-v)*arr[nds[1]]+u*v*arr[nds[2]]+(1-u)*v*arr[nds[3]];
+}
+
+// ═══════════════════════════════════════════════════════════════
+// 2. Zero-Dependency Multi-Sheet OOXML .xlsx + CSV + PNG Exporter
+// ═══════════════════════════════════════════════════════════════
+const CRC_T=(()=>{const t=new Uint32Array(256);for(let i=0;i<256;i++){let c=i;for(let k=0;k<8;k++)c=(c&1)?(0xedb88320^(c>>>1)):(c>>>1);t[i]=c>>>0}return t})();
+const crc32=b=>{let c=0xffffffff;for(let i=0;i<b.length;i++)c=CRC_T[(c^b[i])&0xff]^(c>>>8);return(c^0xffffffff)>>>0};
+function zipStore(entries){
+  const enc=new TextEncoder(),loc=[],cen=[];let off=0;
+  for(const e of entries){
+    const nb=enc.encode(e.name),crc=crc32(e.data),sz=e.data.length;
+    const lf=new Uint8Array(30+nb.length),lv=new DataView(lf.buffer);
+    lv.setUint32(0,0x04034b50,true);lv.setUint16(4,20,true);lv.setUint16(6,0x0800,true);lv.setUint32(14,crc,true);lv.setUint32(18,sz,true);lv.setUint32(22,sz,true);lv.setUint16(26,nb.length,true);lf.set(nb,30);loc.push(lf,e.data);
+    const cd=new Uint8Array(46+nb.length),cv=new DataView(cd.buffer);
+    cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint16(8,0x0800,true);cv.setUint32(16,crc,true);cv.setUint32(20,sz,true);cv.setUint32(24,sz,true);cv.setUint16(28,nb.length,true);cv.setUint32(42,off,true);cd.set(nb,46);cen.push(cd);
+    off+=lf.length+sz;
+  }
+  const cdSz=cen.reduce((s,p)=>s+p.length,0),eo=new Uint8Array(22),ev=new DataView(eo.buffer);
+  ev.setUint32(0,0x06054b50,true);ev.setUint16(8,entries.length,true);ev.setUint16(10,entries.length,true);ev.setUint32(12,cdSz,true);ev.setUint32(16,off,true);
+  const out=new Uint8Array(off+cdSz+22);let p=0;for(const x of loc){out.set(x,p);p+=x.length}for(const x of cen){out.set(x,p);p+=x.length}out.set(eo,p);return out;
+}
+const xEsc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const colL=i=>{let n=i+1,s='';while(n>0){const r=(n-1)%26;s=String.fromCharCode(65+r)+s;n=Math.floor((n-1)/26)}return s};
+function sheetXml(sh){
+  const cols=sh.headers.length,wXml=sh.headers.map((h,i)=>`<col min="${i+1}" max="${i+1}" width="${Math.max(12,h.length+4)}" customWidth="1"/>`).join('');
+  const out=['<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>',wXml,'</cols><sheetData>'];
+  out.push('<row r="1">',sh.headers.map((h,c)=>`<c r="${colL(c)}1" t="inlineStr" s="1"><is><t>${xEsc(h)}</t></is></c>`).join(''),'</row>');
+  sh.rows.forEach((row,ri)=>{const rn=ri+2,zb=ri%2===1;out.push(`<row r="${rn}">`);row.forEach((v,c)=>{if(v==null||v==='')return;const ref=colL(c)+rn;if(typeof v==='number'&&Number.isFinite(v))out.push(`<c r="${ref}" s="${zb?3:2}"><v>${v}</v></c>`);else out.push(`<c r="${ref}" t="inlineStr" s="${zb?5:4}"><is><t>${xEsc(v)}</t></is></c>`)});out.push('</row>')});
+  out.push('</sheetData>',cols?`<autoFilter ref="A1:${colL(cols-1)}${sh.rows.length+1}"/>`:'','</worksheet>');
+  return out.join('');
+}
+function exportXlsx(sheets, fname){
+  const enc=new TextEncoder();
+  const ct='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+sheets.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')+'</Types>';
+  const rels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
+  const wb='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'+sheets.map((s,i)=>`<sheet name="${xEsc(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')+'</sheets></workbook>';
+  const wbr='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')+`<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`;
+  const sty='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="0.00"/></numFmts><fonts count="2"><font><sz val="10"/><name val="Calibri"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF16303A"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF4F7F8"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFD5DAE1"/></left><right style="thin"><color rgb="FFD5DAE1"/></right><top style="thin"><color rgb="FFD5DAE1"/></top><bottom style="thin"><color rgb="FFD5DAE1"/></bottom></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="6"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf><xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"/><xf numFmtId="164" fontId="0" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFill="1" applyBorder="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"/><xf numFmtId="0" fontId="0" fillId="3" borderId="1" xfId="0" applyFill="1" applyBorder="1"/></cellXfs></styleSheet>';
+  const bytes=zipStore([{name:'[Content_Types].xml',data:enc.encode(ct)},{name:'_rels/.rels',data:enc.encode(rels)},{name:'xl/workbook.xml',data:enc.encode(wb)},{name:'xl/_rels/workbook.xml.rels',data:enc.encode(wbr)},{name:'xl/styles.xml',data:enc.encode(sty)},...sheets.map((s,i)=>({name:`xl/worksheets/sheet${i+1}.xml`,data:enc.encode(sheetXml(s))}))]);
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download=fname;a.click();
+}
+function exportCsv(headers, rows, fname){
+  const esc=v=>{const s=v==null?'':String(v);return/[",\n]/.test(s)?`"${s.split('"').join('""')}"`:s};
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+[headers.map(esc).join(','),...rows.map(r=>r.map(esc).join(','))].join('\n')],{type:'text/csv;charset=utf-8'}));a.download=fname;a.click();
+}
+function savePng(cv, fname){cv.toBlob(b=>{if(!b)return;const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fname;a.click()},'image/png')}
+
+// ═══════════════════════════════════════════════════════════════
+// 2.5 BS 8110-97 Concrete Design Engine (Slabs, Beams, Columns)
+// ═══════════════════════════════════════════════════════════════
+const K_PRIME = 0.156;
+const barA = d => Math.PI * d * d / 4;
+const meshA = (d, s) => barA(d) * 1000 / s;
+const minRho = fy => fy >= 400 ? 0.0013 : 0.0024;
+const vMaxBS = fcu => Math.min(0.8 * Math.sqrt(Math.max(fcu, 0)), 5);
+function vcBS(As, bv, d, fcu){
+  const rho = Math.min(3, Math.max(0.15, 100 * As / Math.max(bv * d, 1)));
+  const df = Math.max(1, 400 / Math.max(d, 1));
+  const fe = Math.min(40, Math.max(10, fcu));
+  return (0.79 / 1.25) * Math.cbrt(rho) * Math.pow(df, 0.25) * Math.cbrt(fe / 25);
+}
+function pickSlabBars(asReq, d){
+  const sMax = Math.min(3 * d, 750), dias = [10, 12, 16], sps = [200, 175, 150, 125, 100].filter(s => s <= sMax);
+  if(!sps.length) sps.push(Math.max(75, Math.floor(sMax / 25) * 25));
+  let best = null;
+  for(const dia of dias){
+    for(const s of sps){
+      const p = meshA(dia, s);
+      if(p + 1e-6 >= asReq){ const sc = p - s * 0.15; if(!best || sc < best.sc) best = { dia, s, prov: p, sc }; }
+    }
+    if(best) break;
+  }
+  if(!best) best = { dia: 16, s: 100, prov: meshA(16, 100) };
+  return { dia: best.dia, s: best.s, sMax, prov: best.prov, not: `T${best.dia}@${best.s}` };
+}
+function designSlabLayerJS(label, M, h, d, fcu, fy){
+  const mAbs = Math.max(0, Math.abs(M)), K = (mAbs * 1e6) / Math.max(fcu * 1000 * d * d, 1e-6);
+  const os = K > K_PRIME, kU = Math.min(K, K_PRIME);
+  const z = d * Math.min(0.95, 0.5 + Math.sqrt(Math.max(0, 0.25 - kU / 0.9)));
+  const asCalc = mAbs > 1e-9 ? (mAbs * 1e6) / (0.87 * fy * z) : 0;
+  const asMin = minRho(fy) * 1000 * h, asReq = Math.max(asCalc, asMin);
+  const bars = pickSlabBars(asReq, d);
+  return { label, M: mAbs, d, K, os, z, asCalc, asMin, asReq, ...bars, status: os ? 'FAIL' : 'PASS' };
+}
+function pickBeamBars(asReq, b, cov, ld){
+  const avail = Math.max(60, b - 2 * (cov + ld)); let best = null;
+  for(const dia of [12, 16, 20, 25]){
+    const a1 = barA(dia), n = Math.max(2, Math.ceil(asReq / a1));
+    const max1 = Math.max(2, Math.floor((avail + Math.max(25, dia)) / (dia + Math.max(25, dia))));
+    if(n <= max1 * 2 && n <= 10){
+      const prov = n * a1, sc = prov + (n > max1 ? 250 : 0);
+      if(!best || sc < best.sc) best = { n, dia, prov, sc };
+    }
+  }
+  if(!best){ const n = Math.max(2, Math.ceil(asReq / barA(25))); best = { n, dia: 25, prov: n * barA(25) }; }
+  return { n: best.n, dia: best.dia, prov: best.prov, not: `${best.n}T${best.dia}` };
+}
+function designBeamZone(label, M, b, h, d, dp, fcu, fy){
+  const mAbs = Math.max(0, Math.abs(M)), K = (mAbs * 1e6) / Math.max(fcu * b * d * d, 1e-6);
+  const asMin = minRho(fy) * b * h, asMax = 0.04 * b * h;
+  if(K <= 1e-9) return { label, M: 0, K: 0, doubly: false, z: 0.95 * d, asT: 0, asC: 0, asMin, asMax };
+  if(K <= K_PRIME){
+    const z = d * Math.min(0.95, 0.5 + Math.sqrt(Math.max(0, 0.25 - K / 0.9)));
+    return { label, M: mAbs, K, doubly: false, z, asT: (mAbs * 1e6) / (0.87 * fy * z), asC: 0, asMin, asMax };
+  }
+  const z = d * (0.5 + Math.sqrt(0.25 - K_PRIME / 0.9)), x = (d - z) / 0.45;
+  const fsc = dp / Math.max(x, 1) <= 0.37 ? 0.87 * fy : Math.min(0.87 * fy, 2e5 * 0.0035 * Math.max(0, 1 - dp / Math.max(x, 1)));
+  const asC = ((K - K_PRIME) * fcu * b * d * d) / (Math.max(fsc, 50) * Math.max(20, d - dp));
+  const asT = (K_PRIME * fcu * b * d * d) / (0.87 * fy * z) + asC * (fsc / (0.87 * fy));
+  return { label, M: mAbs, K, doubly: true, z, asT, asC, asMin, asMax };
+}
+
+function runDesignBS8110(){
+  if(!res) return null;
+  const ulsName = res.cases['ULS'] ? 'ULS' : res.order[0], slsName = res.cases['SLS'] ? 'SLS' : ulsName;
+  const uls = res.cases[ulsName], sls = res.cases[slsName];
+  const { fcu, fy } = project.materials;
+  const bmCov = Math.max(15, parseFloat($('inBmCov').value) || 30);
+  const colRho = Math.max(0.4, Math.min(6, parseFloat($('inColRho').value) || 1.0));
+  const ltf = Math.max(1, parseFloat($('inLtf').value) || 2.0);
+  const sSecMap = new Map(project.sections.slabs.map(s => [s.name, s]));
+  const bSecMap = new Map(project.sections.beams.map(b => [b.name, b]));
+  const cSecMap = new Map(project.sections.columns.map(c => [c.name, c]));
+  const bLines = project.elements.beams.map(b => beamLine(b));
+
+  const supIds = new Set(); for(const b of res.beams){ supIds.add(b.n1); supIds.add(b.n2); } for(const c of res.cols) supIds.add(c.node);
+  const relSag = (nds, w) => { const sup = []; for(const n of nds) if(supIds.has(n)) sup.push(n); let worst = 0;
+    for(const n of nds){ let wr = 0; if(sup.length){ let bd = Infinity; for(const q of sup){ const d2 = (res.nodes[q].x - res.nodes[n].x) ** 2 + (res.nodes[q].y - res.nodes[n].y) ** 2; if(d2 < bd){ bd = d2; wr = w[q]; } } }
+      if(wr - w[n] > worst) worst = wr - w[n]; } return worst; };
+  const slabNdMap = new Map();
+  for(const sh of res.shells){ let s = slabNdMap.get(sh.slabId); if(!s){ s = new Set(); slabNdMap.set(sh.slabId, s); } sh.nodes.forEach(n => s.add(n)); }
+
+  const slabs = project.elements.slabs.map(sl => {
+    const sec = sSecMap.get(sl.section) || project.sections.slabs[0], h = sec.t || 200, cov = sec.cover || 25;
+    const xs = sl.pts.map(q => q[0]), ys = sl.pts.map(q => q[1]), lx = Math.max(Math.max(...xs) - Math.min(...xs), 0.1), ly = Math.max(Math.max(...ys) - Math.min(...ys), 0.1);
+    let mxB = 0, myB = 0, mxT = 0, myT = 0, vEd = 0;
+    const nds = slabNdMap.get(sl.id);
+    if(nds) for(const nd of nds){
+      const m11 = uls.nodalM11[nd], m22 = uls.nodalM22[nd], m12 = uls.nodalM12[nd];
+      mxB = Math.max(mxB, Math.max(0, m11 + Math.abs(m12)));
+      myB = Math.max(myB, Math.max(0, m22 + Math.abs(m12)));
+      mxT = Math.max(mxT, Math.max(0, Math.abs(m12) - m11));
+      myT = Math.max(myT, Math.max(0, Math.abs(m12) - m22));
+      vEd = Math.max(vEd, uls.nodalVMax[nd]);
+    }
+    const supEdges = [];
+    for(let i = 0; i < sl.pts.length; i++){
+      const a = sl.pts[i], b = sl.pts[(i + 1) % sl.pts.length], mid = [.5*(a[0]+b[0]), .5*(a[1]+b[1])];
+      if(bLines.some(([p1, p2]) => segDist(mid, p1, p2).d < 0.15)) supEdges.push({ dx: b[0]-a[0], dy: b[1]-a[1] });
+    }
+    let kind = Math.max(mxT, myT) > 0.25 * Math.max(mxB, myB, 1) ? 'Continuous' : 'Simply Supported', span = Math.min(lx, ly), spAx = lx <= ly ? 'X' : 'Y';
+    if(supEdges.length === 1){ const hz = Math.abs(supEdges[0].dx) >= Math.abs(supEdges[0].dy); kind = 'Cantilever'; span = hz ? ly : lx; spAx = hz ? 'Y' : 'X'; }
+    const dOut = Math.max(30, h - cov - 5), dIn = Math.max(25, h - cov - 15);
+    const dX = spAx === 'X' ? dOut : dIn, dY = spAx === 'X' ? dIn : dOut;
+    const botX = designSlabLayerJS('B1 (سفلي X)', mxB, h, dX, fcu, fy);
+    const botY = designSlabLayerJS('B2 (سفلي Y)', myB, h, dY, fcu, fy);
+    const topX = designSlabLayerJS('T1 (علوي X)', mxT, h, dX, fcu, fy);
+    const topY = designSlabLayerJS('T2 (علوي Y)', myT, h, dY, fcu, fy);
+    const dSh = Math.min(dX, dY), asSh = Math.max(botX.prov, botY.prov, topX.prov, topY.prov);
+    const v = (vEd * 1000) / (1000 * dSh), vc = vcBS(asSh, 1000, dSh, fcu), vm = vMaxBS(fcu), shPass = v <= vc && v <= vm;
+    const basicLd = kind === 'Cantilever' ? 7 : kind === 'Continuous' ? 26 : 20;
+    const gov = kind === 'Cantilever' ? (spAx === 'X' ? topX : topY) : (spAx === 'X' ? botX : botY);
+    const fs = (5 / 8) * fy * Math.min(1, gov.asReq / Math.max(gov.prov, 1));
+    const mf = Math.min(2, Math.max(0.55, 0.55 + (477 - fs) / (120 * (0.9 + (gov.M * 1e6) / (1000 * gov.d * gov.d)))));
+    const allowLd = basicLd * mf, actualLd = (span * 1000) / gov.d, ldPass = actualLd <= allowLd;
+    const uzS = nds ? relSag(nds, sls.nodalW) : 0, uzL = uzS * ltf, uzAllow = (span * 1000) / 250, uzPass = uzL <= uzAllow;
+    const warns = [];
+    for(const l of [botX, botY, topX, topY]) if(l.os) warns.push(`O/S في ${l.label}: K=${l.K.toFixed(4)} > 0.156 — زد سماكة البلاطة`);
+    if(!shPass) warns.push(`فشل القص: v=${v.toFixed(2)} > vc=${vc.toFixed(2)} MPa`);
+    if(!ldPass) warns.push(`تجاوز L/d: ${actualLd.toFixed(1)} > ${allowLd.toFixed(1)}`);
+    if(!uzPass) warns.push(`تجاوز الترخيم: ${uzL.toFixed(1)} > ${uzAllow.toFixed(1)} mm`);
+    const fail = [botX, botY, topX, topY].some(l => l.os) || !shPass || !ldPass || !uzPass;
+    const status = fail ? 'FAIL' : (v / vc > 0.85 || actualLd / allowLd > 0.9 ? 'WARN' : 'PASS');
+    const lStep = l => ({ t: `تصميم الانحناء — ${l.label}`, eq: 'K=M/(fcu·b·d²), z=d(0.5+√(0.25-K/0.9))≤0.95d, As=M/(0.87·fy·z)≥As,min', sub: `M=${l.M.toFixed(2)} kN·m/m, d=${l.d.toFixed(1)} mm → K=${l.K.toFixed(4)}, z=${l.z.toFixed(1)} mm, As,min=${l.asMin.toFixed(0)}`, res: `As,req=${l.asReq.toFixed(0)} mm²/m → ${l.not} (${l.prov.toFixed(0)} mm²/m)`, st: l.status });
+    const steps = [
+      { t: '1. المعطيات والعمق الفعال', eq: 'd1=h-cover-φ/2, d2=h-cover-1.5φ', sub: `h=${h} mm, cover=${cov} mm, fcu=${fcu}, fy=${fy} MPa · النوع: ${kind} (L=${span.toFixed(2)} m)`, res: `dX=${dX.toFixed(1)} mm · dY=${dY.toFixed(1)} mm` },
+      lStep(botX), lStep(botY), lStep(topX), lStep(topY),
+      { t: '6. فحص القص (BS 8110 Table 3.8)', eq: 'v=V/(bd) ≤ vc=(0.79/1.25)(100As/bd)^(1/3)(400/d)^(1/4)(fcu/25)^(1/3)', sub: `V=${vEd.toFixed(2)} kN/m → v=${v.toFixed(3)} MPa, vc=${vc.toFixed(3)} MPa`, res: shPass ? 'PASS' : 'FAIL (زد سماكة البلاطة)', st: shPass ? 'PASS' : 'FAIL' },
+      { t: '7. فحص الترخيم L/d و L/250', eq: 'MF=0.55+(477-fs)/(120(0.9+M/bd²)), Δlong=αcr·Uz(SLS) ≤ L/250', sub: `L/d=${actualLd.toFixed(1)}/${allowLd.toFixed(1)} (MF=${mf.toFixed(2)}) · Δlong=${uzL.toFixed(2)}/${uzAllow.toFixed(2)} mm`, res: (ldPass && uzPass) ? 'PASS' : 'FAIL', st: (ldPass && uzPass) ? 'PASS' : 'FAIL' },
+    ];
+    return { id: sl.id, sec: sl.section, h, kind, span, botX, botY, topX, topY, v, vc, actualLd, allowLd, uzL, uzAllow, shPass, ldPass, uzPass, status, warns, steps };
+  });
+
+  const slsBmMap = new Map(sls.beams.map(b => [b.beamId, b]));
+  const beams = uls.beams.map(br => {
+    const sec = bSecMap.get(br.section) || project.sections.beams[0], b = sec.b || 300, h = sec.h || 600;
+    const d = Math.max(80, h - bmCov - 8 - 8), dp = bmCov + 8 + 8;
+    const bc = designBeamZone('سفلي (M3+)', Math.max(0, br.maxM3), b, h, d, dp, fcu, fy);
+    const tc = designBeamZone('علوي (M3−)', Math.max(0, -br.minM3), b, h, d, dp, fcu, fy);
+    const bGov = Math.max(bc.asT, tc.asC, bc.asMin), tGov = Math.max(tc.asT, bc.asC, tc.asMin);
+    const bB = pickBeamBars(bGov, b, bmCov, 8), tB = pickBeamBars(tGov, b, bmCov, 8);
+    const v = (br.maxV2 * 1000) / (b * d), vm = vMaxBS(fcu), vc = vcBS(Math.max(tB.prov, bB.prov), b, d, fcu);
+    const asvSv = Math.max(0.4 * b, v > vc + 0.4 ? b * (v - vc) : 0) / (0.87 * 460);
+    const svMax = Math.min(0.75 * d, 300), legs = b >= 450 ? 4 : 2;
+    let lDia = 8, lSv = 100, okL = false;
+    for(const ld of [8, 10, 12]){ for(const sv of [300,250,200,175,150,125,100,75].filter(x=>x<=svMax+1e-6)){ if(legs*barA(ld)/sv+1e-6>=asvSv){ lDia=ld; lSv=sv; okL=true; break; } } if(okL) break; }
+    const shPass = v <= vm && okL, linkNot = `${legs>2?legs+'L-':''}T${lDia}@${lSv}`;
+    const sBm = slsBmMap.get(br.beamId); let minUz = 0; if(sBm) sBm.stations.forEach(st => { if(st.Uz < minUz) minUz = st.Uz; });
+    const uzL = Math.max(0, -minUz) * ltf, uzAllow = Math.max(br.length, 0.5) * 1000 / 250, dfPass = uzL <= uzAllow;
+    const over = bGov > bc.asMax || tGov > tc.asMax || bc.K > 0.35 || tc.K > 0.35;
+    const status = (over || !shPass || !dfPass) ? 'FAIL' : (bc.doubly || tc.doubly ? 'WARN' : 'PASS');
+    const warns = []; if(bc.doubly || tc.doubly) warns.push('تسليح مزدوج مطلوب (K > 0.156)'); if(v > vm) warns.push(`فشل القص v=${v.toFixed(2)} > vmax=${vm.toFixed(2)}`); if(!dfPass) warns.push(`تجاوز الترخيم ${uzL.toFixed(1)} > ${uzAllow.toFixed(1)} mm`);
+    const steps = [
+      { t: '1. أبعاد الكمرة والعمق الفعال', eq: 'd = h - cover - φlink - φbar/2', sub: `b=${b}×h=${h} mm, L=${br.length.toFixed(2)} m, d=${d.toFixed(1)} mm`, res: `fcu=${fcu} MPa · fy=${fy} MPa` },
+      { t: '2. العزم الموجب (سفلي)', eq: bc.doubly ? 'مزدوج K>0.156' : 'مفرد K≤0.156', sub: `M3+=${bc.M.toFixed(2)} kN·m → K=${bc.K.toFixed(4)}, As,gov=${bGov.toFixed(0)} mm²`, res: `${bB.not} (${bB.prov.toFixed(0)} mm²)`, st: over ? 'FAIL' : bc.doubly ? 'WARN' : 'PASS' },
+      { t: '3. العزم السالب (علوي)', eq: tc.doubly ? 'مزدوج K>0.156' : 'مفرد K≤0.156', sub: `M3−=${tc.M.toFixed(2)} kN·m → K=${tc.K.toFixed(4)}, As,gov=${tGov.toFixed(0)} mm²`, res: `${tB.not} (${tB.prov.toFixed(0)} mm²)`, st: over ? 'FAIL' : tc.doubly ? 'WARN' : 'PASS' },
+      { t: '4. كانات القص (BS 8110 Cl. 3.4.5)', eq: 'v=V/(bd) ≤ vmax, Asv/sv ≥ max(0.4b, b(v-vc))/(0.87fyv)', sub: `V=${br.maxV2.toFixed(1)} kN → v=${v.toFixed(2)}, vc=${vc.toFixed(2)}, vmax=${vm.toFixed(2)} MPa`, res: shPass ? `PASS → ${linkNot}` : 'FAIL', st: shPass ? 'PASS' : 'FAIL' },
+    ];
+    return { id: br.beamId, sec: br.section, b, h, bot: { ...bc, gov: bGov, ...bB }, top: { ...tc, gov: tGov, ...tB }, vEd: br.maxV2, v, vc, linkNot, shPass, dfPass, status, warns, steps };
+  });
+
+  const columns = uls.columns.map(cr => {
+    const sec = cSecMap.get(cr.section) || project.sections.columns[0], b = sec.b || 300, h = sec.h || 600, Ag = b * h;
+    const ascT = Math.max(0.004 * Ag, (colRho / 100) * Ag);
+    let best = null;
+    for(const d of [12, 16, 20, 25, 32]) for(const n of [4, 6, 8, 10, 12, 16]){ const p = n * barA(d); if(p + 1e-6 >= ascT){ if(!best || p < best.prov) best = { n, d, prov: p, not: `${n}T${d}` }; break; } }
+    const Ac = Ag - best.prov, nCap = (0.4 * fcu * Ac + 0.75 * fy * best.prov) / 1000;
+    const util = Math.max(0, cr.Fz) / Math.max(nCap, 1);
+    const status = util > 1 ? 'FAIL' : util > 0.85 ? 'WARN' : 'PASS';
+    const warns = util > 1 ? [`تجاوز مقاومة العمود (${(util*100).toFixed(1)}%) — زد القطاع أو نسبة التسليح`] : [];
+    const steps = [
+      { t: '1. أبعاد العمود والحمل المحوري (ULS)', eq: 'Ag = b × h, N = Fz', sub: `${b}×${h} mm → Ag=${Ag} mm², N=${cr.Fz.toFixed(1)} kN (Mx=${cr.Mx.toFixed(1)}, My=${cr.My.toFixed(1)})`, res: `التسليح المقترح: ${best.not} (${best.prov.toFixed(0)} mm²)` },
+      { t: '2. مقاومة العمود القصير (BS 8110)', eq: 'Ncap = (0.4·fcu·Ac + 0.75·fy·Asc) / 1000', sub: `Ncap = (0.4×${fcu}×${Ac.toFixed(0)} + 0.75×${fy}×${best.prov.toFixed(0)}) / 1000 = ${nCap.toFixed(1)} kN`, res: `Utilization = ${(util*100).toFixed(1)}% → ${status}`, st: status },
+    ];
+    return { id: cr.columnId, sec: cr.section, b, h, N: cr.Fz, nCap, util, not: best.not, ascProv: best.prov, status, warns, steps };
+  });
+
+  return {
+    ulsName, slsName, slabs, beams, columns,
+    sum: {
+      sP: slabs.filter(x=>x.status!=='FAIL').length, sF: slabs.filter(x=>x.status==='FAIL').length,
+      bP: beams.filter(x=>x.status!=='FAIL').length, bF: beams.filter(x=>x.status==='FAIL').length,
+      cP: columns.filter(x=>x.status!=='FAIL').length, cF: columns.filter(x=>x.status==='FAIL').length,
+    }
+  };
+}
+
+// ═══════════════════════════════════════════════════════════════
+// 2.8 Phase 6 Suite: .e2k Parser, Native PDF 1.4, IndexedDB, Verification
+// ═══════════════════════════════════════════════════════════════
+function exportE2kStr(p){
+  const q=s=>`"${String(s||'').replace(/"/g,'')}"`, r4=n=>Number(n.toFixed(4));
+  const H=(p.sections.columns[0]?.height??3000)/1000, mat=`CONC_C${Math.round(p.materials.fcu)}`;
+  const L=['$ Generated by ETABS Web BS 8110 v1.0.0','','$ CONTROLS','  UNITS "KN" "M" "C"',`  TITLE1 ${q(p.name)}`,'',
+    '$ STORIES - IN SEQUENCE FROM TOP',`  STORY "Story1" HEIGHT ${r4(H)} MASTERSTORY "Yes"`,'  STORY "BASE" ELEV 0','',
+    '$ GRIDS','  GRIDSYSTEM "G1" TYPE "CARTESIAN"'];
+  [...p.grid.x].sort((a,b)=>a.v-b.v).forEach(a=>L.push(`  GRID "G1" LABEL ${q(a.name)} DIR "X" COORD ${r4(a.v)}`));
+  [...p.grid.y].sort((a,b)=>a.v-b.v).forEach(a=>L.push(`  GRID "G1" LABEL ${q(a.name)} DIR "Y" COORD ${r4(a.v)}`));
+  L.push('','$ MATERIAL PROPERTIES',`  MATERIAL ${q(mat)} TYPE "Concrete" WEIGHTPERVOLUME ${r4(p.materials.gamma)}`,
+    `  MATERIAL ${q(mat)} SYMTYPE "Isotropic" E ${Math.round(ecGPa(p.materials.fcu)*1e6)} U ${r4(p.materials.nu)}`,
+    `  MATERIAL ${q(mat)} FC ${Math.round(p.materials.fcu*1000)} FCU ${Math.round(p.materials.fcu*1000)}`,
+    `  MATERIAL "REBAR" TYPE "Rebar" FY ${Math.round(p.materials.fy*1000)}`,'','$ FRAME SECTIONS');
+  p.sections.beams.forEach(b=>L.push(`  FRAMESECTION ${q(b.name)} MATERIAL ${q(mat)} SHAPE "Concrete Rectangular" D ${r4(b.h/1000)} B ${r4(b.b/1000)}`));
+  p.sections.columns.forEach(c=>L.push(`  FRAMESECTION ${q(c.name)} MATERIAL ${q(mat)} SHAPE "Concrete Rectangular" D ${r4(c.h/1000)} B ${r4(c.b/1000)}`));
+  L.push('','$ WALL/SLAB/DECK PROPERTIES');
+  p.sections.slabs.forEach(s=>L.push(`  SHELLPROP ${q(s.name)} PROPTYPE "Slab" MATERIAL ${q(mat)} MODELINGTYPE "ShellThin" SLABTHICKNESS ${r4(s.t/1000)}`));
+  const pm=new Map(); let pc=0;
+  const gp=(x,y)=>{const a=r3(x),b=r3(y),k=a.toFixed(3)+','+b.toFixed(3);let o=pm.get(k);if(!o){o={id:'P'+(++pc),x:a,y:b};pm.set(k,o)}return o.id};
+  const cols=p.elements.columns.map(c=>({c,pt:gp(c.x,c.y)}));
+  const bms=p.elements.beams.map(b=>{const[p1,p2]=beamLine(b);return{b,p1:gp(p1[0],p1[1]),p2:gp(p2[0],p2[1])}});
+  const sls=p.elements.slabs.map(s=>({s,pts:s.pts.map(t=>gp(t[0],t[1]))}));
+  const ops=p.elements.openings.map(o=>({o,pts:o.pts.map(t=>gp(t[0],t[1]))}));
+  L.push('','$ POINT COORDINATES');pm.forEach(pt=>L.push(`  POINT ${q(pt.id)} ${r4(pt.x)} ${r4(pt.y)}`));
+  L.push('','$ LINE CONNECTIVITIES');
+  cols.forEach(({c,pt})=>L.push(`  LINE ${q(c.id)} COLUMN ${q(pt)} ${q(pt)} 1`));
+  bms.forEach(({b,p1,p2})=>L.push(`  LINE ${q(b.id)} BEAM ${q(p1)} ${q(p2)} 0`));
+  L.push('','$ AREA CONNECTIVITIES');
+  sls.forEach(({s,pts})=>L.push(`  AREA ${q(s.id)} FLOOR ${pts.length} ${pts.map(q).join(' ')}`));
+  ops.forEach(({o,pts})=>L.push(`  AREA ${q(o.id)} FLOOR ${pts.length} ${pts.map(q).join(' ')}`));
+  L.push('','$ LINE ASSIGNS');
+  cols.forEach(({c})=>L.push(`  LINEASSIGN ${q(c.id)} "Story1" SECTION ${q(c.section)}`));
+  bms.forEach(({b})=>L.push(`  LINEASSIGN ${q(b.id)} "Story1" SECTION ${q(b.section)}`));
+  L.push('','$ AREA ASSIGNS');
+  sls.forEach(({s})=>L.push(`  AREAASSIGN ${q(s.id)} "Story1" SECTION ${q(s.section)}`));
+  ops.forEach(({o})=>L.push(`  AREAASSIGN ${q(o.id)} "Story1" SECTION "None" OPENING "Yes"`));
+  L.push('','$ AREA OBJECT LOADS');
+  p.elements.slabs.forEach(s=>{if(s.sdl)L.push(`  AREALOAD ${q(s.id)} "Story1" TYPE "UNIFF" DIR "GRAV" LC "SuperDead" FVAL ${r4(s.sdl)}`);if(s.live)L.push(`  AREALOAD ${q(s.id)} "Story1" TYPE "UNIFF" DIR "GRAV" LC "Live" FVAL ${r4(s.live)}`)});
+  L.push('','$ LOAD COMBINATIONS');
+  p.combos.forEach(cb=>{L.push(`  COMBO ${q(cb.name)} TYPE "Linear Add"`);Object.entries(cb.factors).forEach(([k,v])=>{if(v)L.push(`  COMBO ${q(cb.name)} LOADCASE ${q(k)} SF ${r4(v)}`)})});
+  L.push('','$ END OF MODEL FILE');
+  return L.join('\n');
+}
+function importE2kStr(txt){
+  const tok=l=>{const o=[];let i=0;while(i<l.length){while(i<l.length&&/\s/.test(l[i]))i++;if(i>=l.length)break;if(l[i]==='"'){i++;let s='';while(i<l.length&&l[i]!=='"')s+=l[i++];i++;o.push(s)}else{let s='';while(i<l.length&&!/\s/.test(l[i]))s+=l[i++];o.push(s)}}return o};
+  const ga=(t,k)=>{for(let i=0;i<t.length-1;i++)if(t[i].toUpperCase()===k)return t[i+1];return null};
+  let ls=1,fs=1,H=3,gx=[],gy=[],pts=new Map(),fSecs=new Map(),sSecs=new Map(),rC=[],rB=[],rA=[],lA=new Map(),aA=new Map(),ops=new Set(),aL=new Map(),lL=new Map(),name='Imported .e2k';
+  let fcu=30,fy=460;
+  for(const raw of txt.split(/\r?\n/)){
+    const t=tok(raw.trim()); if(!t.length||t[0].startsWith('$')) continue;
+    const kw=t[0].toUpperCase();
+    if(kw==='UNITS'){const f=(t[1]||'KN').toUpperCase(),l=(t[2]||'M').toUpperCase();ls=l==='MM'?.001:l==='CM'?.01:l==='FT'?.3048:1;fs=f==='N'?.001:f==='TON'?9.80665:1}
+    else if(kw==='TITLE1'&&t[1]) name=t[1];
+    else if(kw==='STORY'){const h=parseFloat(ga(t,'HEIGHT'));if(Number.isFinite(h)&&h>0)H=h*ls}
+    else if(kw==='GRID'){const lb=ga(t,'LABEL'),d=(ga(t,'DIR')||'').toUpperCase(),c=parseFloat(ga(t,'COORD'));if(lb&&Number.isFinite(c)){(d==='X'?gx:gy).push({name:lb,v:r3(c*ls)})}}
+    else if(kw==='MATERIAL'){const sc=(fs/(ls*ls))/1000,fc=parseFloat(ga(t,'FCU')||ga(t,'FC')),f2=parseFloat(ga(t,'FY'));if(Number.isFinite(fc)&&fc*sc>=10&&fc*sc<=100)fcu=Math.round(fc*sc);if(Number.isFinite(f2)&&f2*sc>=200)fy=Math.round(f2*sc)}
+    else if(kw==='FRAMESECTION'&&t[1]){const d=parseFloat(ga(t,'D')),b=parseFloat(ga(t,'B'));if(d>0&&b>0)fSecs.set(t[1],{b:Math.round(b*ls*1000),h:Math.round(d*ls*1000)})}
+    else if((kw==='SHELLPROP'||kw==='SLABPROP')&&t[1]){const th=parseFloat(ga(t,'SLABTHICKNESS')||ga(t,'THICKNESS'));if(th>0)sSecs.set(t[1],Math.round(th*ls*1000))}
+    else if(kw==='POINT'&&t.length>=4){pts.set(t[1],[r3(parseFloat(t[2])*ls),r3(parseFloat(t[3])*ls)])}
+    else if(kw==='LINE'&&t.length>=5){if(t[2].toUpperCase()==='COLUMN')rC.push({id:t[1],pt:t[3]});else if(t[2].toUpperCase()==='BEAM')rB.push({id:t[1],p1:t[3],p2:t[4]})}
+    else if(kw==='AREA'&&t.length>=7){const nv=parseInt(t[3],10);if(nv>=3)rA.push({id:t[1],pts:t.slice(4,4+nv)})}
+    else if(kw==='LINEASSIGN'&&t[1]){const s=ga(t,'SECTION');if(s&&s.toUpperCase()!=='NONE')lA.set(t[1],s)}
+    else if(kw==='AREAASSIGN'&&t[1]){const s=ga(t,'SECTION');if(s&&s.toUpperCase()!=='NONE')aA.set(t[1],s);if((ga(t,'OPENING')||'').toUpperCase()==='YES')ops.add(t[1])}
+    else if(kw==='AREALOAD'&&t[1]){const lc=(ga(t,'LC')||'').toLowerCase(),fv=parseFloat(ga(t,'FVAL'));if(Number.isFinite(fv)){const c=aL.get(t[1])||{sdl:0,live:0},q=Math.abs(fv)*fs/(ls*ls);if(lc.includes('live'))c.live+=q;else if(lc.includes('super')||lc.includes('sdl'))c.sdl+=q;aL.set(t[1],c)}}
+    else if(kw==='LINELOAD'&&t[1]){const fv=parseFloat(ga(t,'FVAL'));if(Number.isFinite(fv))lL.set(t[1],(lL.get(t[1])||0)+Math.abs(fv)*fs/ls)}
+  }
+  const p=buildBenchmark(2,2); p.name=name; p.materials.fcu=fcu; p.materials.fy=fy;
+  if(gx.length>=2&&gy.length>=2){gx.sort((a,b)=>a.v-b.v);gy.sort((a,b)=>a.v-b.v);p.grid={mode:'ordinates',x:gx,y:gy}}
+  if(sSecs.size) p.sections.slabs=[...sSecs.entries()].map(([n,t])=>({name:n,type:'Shell-Thin',t,cover:25}));
+  const bSecs=[],cSecs=[]; fSecs.forEach((v,n)=>{if(n.toUpperCase().startsWith('C'))cSecs.push({name:n,b:v.b,h:v.h,height:Math.round(H*1000),support:'Fixed'});else bSecs.push({name:n,b:v.b,h:v.h})});
+  if(bSecs.length)p.sections.beams=bSecs; if(cSecs.length)p.sections.columns=cSecs;
+  const seenC=new Set();
+  p.elements.columns=rC.map(c=>{const q=pts.get(c.pt);if(!q)return null;const k=q.join(',');if(seenC.has(k))return null;seenC.add(k);return{id:c.id,x:q[0],y:q[1],section:lA.get(c.id)||p.sections.columns[0].name}}).filter(Boolean);
+  p.elements.beams=rB.map(b=>{const p1=pts.get(b.p1),p2=pts.get(b.p2);if(!p1||!p2)return null;return{id:b.id,p1,p2,offset:0,section:lA.get(b.id)||p.sections.beams[0].name,lineLoad:lL.get(b.id)||0}}).filter(Boolean);
+  p.elements.slabs=[]; p.elements.openings=[];
+  rA.forEach(a=>{const co=a.pts.map(id=>pts.get(id)).filter(Boolean);if(co.length<3)return;if(ops.has(a.id))p.elements.openings.push({id:a.id,pts:ccw(co)});else{const ld=aL.get(a.id)||{sdl:0,live:0};p.elements.slabs.push({id:a.id,pts:ccw(co),section:aA.get(a.id)||p.sections.slabs[0].name,sdl:ld.sdl,live:ld.live})}});
+  return p;
+}
+
+function pdfAscii(s){return String(s??'').replace(/×/g,'x').replace(/·/g,'.').replace(/−/g,'-').replace(/—/g,'-').replace(/[^\x20-\x7E]/g,' ').replace(/\s+/g,' ').trim().replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)')}
+function captureJpegBytes(cv){
+  try{
+    const tmp=document.createElement('canvas');tmp.width=cv.width;tmp.height=cv.height;const c=tmp.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,tmp.width,tmp.height);c.drawImage(cv,0,0);
+    const b64=tmp.toDataURL('image/jpeg',0.9).split(',')[1], bin=atob(b64), bytes=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    return{bytes,w:tmp.width,h:tmp.height};
+  }catch{return null}
+}
+function exportPdfReport(){
+  if(!res)return;
+  const ac=res.cases[activeCase], PW=595.28, PH=841.89, ML=38, CW=PW-76, BOT=48;
+  const img=captureJpegBytes(viewMode==='3d'?$('cv3d'):$('cv2d'));
+  const pages=[]; let cur=null, y=PH-42;
+  const newPg=first=>{
+    cur={cmds:[],img:false}; pages.push(cur);
+    if(first){
+      cur.cmds.push('0.086 0.188 0.227 rg',`0 ${PH-68} ${PW} 68 re f`,'1 1 1 rg','BT /F2 14 Tf',`${ML} ${PH-30} Td (ETABS Web - BS 8110-97 Calculation Report) Tj ET`,'0.84 0.92 0.93 rg','BT /F1 9 Tf',`${ML} ${PH-48} Td (Code: BS 8110-97 Metric SI | Active Case: ${pdfAscii(ac.name)} | fcu=${project.materials.fcu} MPa | fy=${project.materials.fy} MPa) Tj ET`,'0 0 0 rg');
+      y=PH-86;
+    }else{y=PH-50}
+  };
+  const hd=t=>{if(y<BOT+32)newPg(false);cur.cmds.push('0.92 0.96 0.96 rg',`${ML} ${y-4} ${CW} 17 re f`,'0.043 0.431 0.447 rg',`${ML} ${y-4} 3.5 17 re f`,'0.086 0.188 0.227 rg','BT /F2 10 Tf',`${ML+8} ${y+1} Td (${pdfAscii(t)}) Tj ET`,'0 0 0 rg');y-=20};
+  const tbl=(hs,rows,ws)=>{
+    const sW=ws.reduce((a,b)=>a+b,0), W=ws.map(x=>x/sW*CW), rH=14, hH=16;
+    const dH=()=>{cur.cmds.push('0.086 0.188 0.227 rg',`${ML} ${y-hH+4} ${CW} ${hH} re f`,'1 1 1 rg');let cx=ML;hs.forEach((h,i)=>{cur.cmds.push('BT /F2 7.5 Tf',`${(cx+3).toFixed(1)} ${(y-7).toFixed(1)} Td (${pdfAscii(h)}) Tj ET`);cx+=W[i]});cur.cmds.push('0 0 0 rg');y-=hH};
+    if(y-hH-rH*2<BOT)newPg(false); dH();
+    rows.forEach((row,ri)=>{if(y-rH<BOT){newPg(false);dH()}if(ri%2===1)cur.cmds.push('0.955 0.97 0.975 rg',`${ML} ${y-rH+4} ${CW} ${rH} re f`);let cx=ML;row.forEach((v,ci)=>{cur.cmds.push(v==='FAIL'?'0.7 0.15 0.12 rg':v==='PASS'?'0.08 0.5 0.24 rg':'0.1 0.13 0.17 rg',`BT ${ci===0?'/F2':'/F1'} 7.4 Tf`,`${(cx+3).toFixed(1)} ${(y-6.5).toFixed(1)} Td (${pdfAscii(v)}) Tj ET`);cx+=W[ci]});y-=rH});
+    y-=8;
+  };
+  newPg(true);
+  hd('1. Equilibrium & Global Summary');
+  tbl(['Parameter','Value','Unit'],[
+    ['Applied Load Sum P',r2(ac.eq.app),'kN'],['Total Reaction Sum Fz',r2(ac.eq.rx),'kN'],
+    ['Equilibrium Error',ac.eq.errPct.toFixed(4),'%'],['Max Deflection Uz',r2(ac.sum.minW),'mm'],
+    ['Max Column Reaction Fz',r2(ac.sum.maxFz),'kN'],['FEM Nodes / Solve Time',`${res.nodes.length} / ${res.ms} ms`,'-']
+  ],[2,1.2,0.8]);
+  if(img){
+    const r=img.w/img.h; let dw=CW,dh=dw/r; if(dh>245){dh=245;dw=dh*r}
+    if(y-dh-26<BOT)newPg(false); hd('2. Structural Plan & Results Capture');
+    const ix=ML+(CW-dw)/2, iy=y-dh;
+    cur.cmds.push(`q ${dw.toFixed(1)} 0 0 ${dh.toFixed(1)} ${ix.toFixed(1)} ${iy.toFixed(1)} cm /Im1 Do Q`); cur.img=true; y=iy-12;
+  }
+  if(design){
+    hd('3. Slab Reinforcement Schedule (BS 8110-97)');
+    tbl(['Slab','h','Type','Bot B1','Bot B2','Top T1','Top T2','v/vc','L/d','Status'],
+      design.slabs.map(s=>[s.id,s.h,s.kind==='Simply Supported'?'Simple':s.kind,s.botX.not,s.botY.not,s.topX.not,s.topY.not,`${s.v.toFixed(2)}/${s.vc.toFixed(2)}`,`${s.actualLd.toFixed(1)}/${s.allowLd.toFixed(1)}`,s.status]),
+      [.7,.5,1,1,1,1,1,1,1.1,.8]);
+    hd('4. Beam Design Schedule (BS 8110-97)');
+    tbl(['Beam','Sec','M3+','Bot','M3-','Top','V2','Links','Status'],
+      design.beams.map(b=>[b.id,b.sec,b.bot.M.toFixed(1),b.bot.not,b.top.M.toFixed(1),b.top.not,b.vEd.toFixed(1),b.linkNot,b.status]),
+      [.7,1,.9,.9,.9,.9,.8,1,.8]);
+    hd('5. Column Axial Check (BS 8110-97)');
+    tbl(['Col','Sec','N (kN)','Ncap','Util%','Bars','Status'],
+      design.columns.map(c=>[c.id,c.sec,c.N.toFixed(1),c.nCap.toFixed(1),(c.util*100).toFixed(1)+'%',c.not,c.status]),
+      [.8,1.1,1,1,.9,1,.8]);
+  }
+  const enc=new TextEncoder(), chunks=[], offs=[0]; let pos=0;
+  const pB=b=>{chunks.push(b);pos+=b.length}, pS=s=>pB(enc.encode(s)), obj=id=>{offs[id]=pos;pS(`${id} 0 obj\n`)};
+  pS('%PDF-1.4\n');
+  const imgId=img?5:null, p0=img?6:5, pIds=pages.map((_,i)=>p0+i*2);
+  obj(1);pS('<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+  obj(2);pS(`<< /Type /Pages /Count ${pages.length} /Kids [${pIds.map(i=>i+' 0 R').join(' ')}] >>\nendobj\n`);
+  obj(3);pS('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n');
+  obj(4);pS('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>\nendobj\n');
+  if(img){obj(imgId);pS(`<< /Type /XObject /Subtype /Image /Width ${img.w} /Height ${img.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${img.bytes.length} >>\nstream\n`);pB(img.bytes);pS('\nendstream\nendobj\n')}
+  pages.forEach((pg,i)=>{
+    pg.cmds.push('0.45 0.5 0.55 rg','BT /F1 8 Tf',`${PW-88} 22 Td (Page ${i+1} of ${pages.length}) Tj ET`);
+    const sb=enc.encode(pg.cmds.join('\n')), xo=pg.img&&imgId?` /XObject << /Im1 ${imgId} 0 R >>`:'';
+    obj(pIds[i]);pS(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW.toFixed(2)} ${PH.toFixed(2)}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>${xo} >> /Contents ${pIds[i]+1} 0 R >>\nendobj\n`);
+    obj(pIds[i]+1);pS(`<< /Length ${sb.length} >>\nstream\n`);pB(sb);pS('\nendstream\nendobj\n');
+  });
+  const xr=pos; pS(`xref\n0 ${offs.length}\n0000000000 65535 f \n`);
+  for(let i=1;i<offs.length;i++)pS(`${String(offs[i]).padStart(10,'0')} 00000 n \n`);
+  pS(`trailer\n<< /Size ${offs.length} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF\n`);
+  const out=new Uint8Array(pos); let k=0; chunks.forEach(c=>{out.set(c,k);k+=c.length});
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out],{type:'application/pdf'}));a.download=(project.name||'etabs_bs8110').replace(/\s+/g,'_')+'_report.pdf';a.click();
+  toast('تم توليد التقرير الحسابي PDF بنجاح');
+}
+function openArPrint(){
+  if(!res)return; const ac=res.cases[activeCase];
+  const imgUrl=(viewMode==='3d'?$('cv3d'):$('cv2d')).toDataURL('image/png');
+  const w=window.open('','_blank'); if(!w)return;
+  w.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير ${project.name}</title><style>body{font:12.5px/1.5 Segoe UI,Tahoma,sans-serif;margin:18px;color:#17202a}h1{background:#16303a;color:#fff;padding:12px;border-radius:8px;font-size:16px}h2{font-size:14px;border-right:4px solid #0b6e72;padding-right:8px}table{width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:10px}th{background:#16303a;color:#fff;padding:4px;text-align:right}td{padding:4px;border-bottom:1px solid #d5dae1}img{max-width:100%;max-height:340px;display:block;margin:8px auto;border:1px solid #ccc}@media print{button{display:none}}</style></head><body><h1>التقرير الحسابي BS 8110-97 — ${project.name} (${ac.name})</h1><button onclick="window.print()">🖨 طباعة / حفظ PDF</button><p>الأحمال ΣP = <b>${r2(ac.eq.app)} kN</b> · ردود الأفعال ΣRz = <b>${r2(ac.eq.rx)} kN</b> (خطأ ${ac.eq.errPct.toFixed(4)}%) · أقصى هبوط = <b>${r2(ac.sum.minW)} mm</b></p><img src="${imgUrl}" />${design?`<h2>تسليح البلاطات</h2><table><tr><th>البلاطة</th><th>h</th><th>سفلي B1/B2</th><th>علوي T1/T2</th><th>القص v/vc</th><th>الحالة</th></tr>${design.slabs.map(s=>`<tr><td><b>${s.id}</b></td><td>${s.h}</td><td>${s.botX.not} / ${s.botY.not}</td><td>${s.topX.not} / ${s.topY.not}</td><td>${s.v.toFixed(2)}/${s.vc.toFixed(2)}</td><td><b>${s.status}</b></td></tr>`).join('')}</table><h2>تسليح الكمرات</h2><table><tr><th>الكمرة</th><th>سفلي</th><th>علوي</th><th>كانات</th><th>الحالة</th></tr>${design.beams.map(b=>`<tr><td><b>${b.id}</b></td><td>${b.bot.not}</td><td>${b.top.not}</td><td>${b.linkNot}</td><td><b>${b.status}</b></td></tr>`).join('')}</table>`:''}</body></html>`);
+  w.document.close();
+}
+
+// IndexedDB Saved Projects
+const IDB_NAME='etabs-web-bs8110-standalone';
+function idbOpen(){return new Promise(res=>{try{const r=indexedDB.open(IDB_NAME,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('p'))r.result.createObjectStore('p',{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch{res(null)}})}
+async function dbList(){const db=await idbOpen();if(!db)return JSON.parse(localStorage.getItem('ebw_saved')||'[]');return new Promise(r=>{const q=db.transaction('p','readonly').objectStore('p').getAll();q.onsuccess=()=>r((q.result||[]).sort((a,b)=>b.t-a.t));q.onerror=()=>r([])})}
+async function dbSave(name, id){const rec={id:id||'p_'+Date.now(),name:name||project.name,t:Date.now(),s:project.elements.slabs.length,b:project.elements.beams.length,c:project.elements.columns.length,project:structuredClone(project)};const db=await idbOpen();if(!db){const l=(await dbList()).filter(x=>x.id!==rec.id);l.unshift(rec);localStorage.setItem('ebw_saved',JSON.stringify(l));return}return new Promise(r=>{const tx=db.transaction('p','readwrite');tx.objectStore('p').put(rec);tx.oncomplete=()=>r()})}
+async function dbDel(id){const db=await idbOpen();if(!db){localStorage.setItem('ebw_saved',JSON.stringify((await dbList()).filter(x=>x.id!==id)));return}return new Promise(r=>{const tx=db.transaction('p','readwrite');tx.objectStore('p').delete(id);tx.oncomplete=()=>r()})}
+async function renderSavedModal(){
+  const items=await dbList(); $('saveNameIn').value=project.name;
+  $('savedBody').innerHTML=`<table><thead><tr><th>المشروع</th><th>العناصر</th><th>التاريخ</th><th>إجراءات</th></tr></thead><tbody>${items.length?items.map(x=>`<tr><td><b>${x.name}</b></td><td>${x.s} بلاطة · ${x.b} كمرة · ${x.c} عمود</td><td>${new Date(x.t).toLocaleString('ar-EG')}</td><td><button class="btn sm p" onclick="loadSaved('${x.id}')">فتح</button> <button class="btn sm" onclick="delSaved('${x.id}')">🗑</button></td></tr>`).join(''):'<tr><td colspan="4" class="mut" style="text-align:center;padding:12px">لا توجد مشاريع محفوظة بعد.</td></tr>'}</tbody></table>`;
+}
+window.loadSaved = async id => { const items=await dbList(), f=items.find(x=>x.id===id); if(!f)return; project=f.project; $('savedModal').classList.remove('open'); 
+$('btnPdf').onclick=exportPdfReport;
+$('btnPrintAr').onclick=openArPrint;
+$('btnE2kExp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([exportE2kStr(project)],{type:'text/plain;charset=utf-8'}));a.download=(project.name||'model').replace(/\s+/g,'_')+'.e2k';a.click();toast('تم تصدير ملف ETABS (.e2k)')};
+$('btnE2kImp').onclick=()=>$('e2kIn').click();
+$('e2kIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{project=importE2kStr(await f.text());syncCfg();fit2D();fit3D();executeRun();toast('تم استيراد ملف .e2k بنجاح')}catch{alert('ملف .e2k غير صالح')}e.target.value=''};
+$('btnSaved').onclick=()=>{$('savedModal').classList.add('open');renderSavedModal()};
+$('savedModal').onclick=$('clsSaved').onclick=()=>$('savedModal').classList.remove('open');
+$('btnSaveDb').onclick=async()=>{await dbSave($('saveNameIn').value.trim()||project.name);renderSavedModal();toast('تم الحفظ في مشاريعي (IndexedDB)')};
+$('btnVerify').onclick=()=>{$('verModal').classList.add('open');runVerSuite()};
+$('verModal').onclick=$('clsVer').onclick=()=>$('verModal').classList.remove('open');
+$('btnRunVer').onclick=runVerSuite;
+
+syncCfg(); fit2D(); fit3D(); executeRun(); toast('تم فتح '+f.name) };
+window.delSaved = async id => { await dbDel(id); renderSavedModal() };
+
+// Built-in Verification Suite
+function runVerSuite(){
+  const t0=performance.now(), rows=[];
+  const add=(g,t,ex,ac,err,ok)=>rows.push({g,t,ex,ac,err,ok});
+  // 1. Benchmark 16.9x19
+  const bm=buildBenchmark(2,2), rb=runFEM(bm,0.5), uls=rb.cases['ULS'];
+  add('1. المشروع المعياري 16.9×19m','توازن القوى ULS',`${r2(uls.eq.app)} kN`,`${r2(uls.eq.rx)} kN`,uls.eq.errPct,uls.eq.errPct<0.1);
+  add('1. المشروع المعياري 16.9×19m','زمن الحل (< 3000 ms)','< 3000 ms',`${rb.ms} ms (${rb.nodes.length} عقدة)`,null,rb.ms<3000);
+  // 2. Cantilever 1.5m
+  const cp=buildBenchmark(0,0); cp.grid={mode:'ordinates',x:[{name:'A',v:0},{name:'B',v:6}],y:[{name:'1',v:0},{name:'2',v:1.5}]};
+  cp.sections.columns=[{name:'WALL',b:3000,h:3000,height:3000,support:'Fixed'}];
+  cp.elements={slabs:[{id:'S1',pts:rectPoly([0,0],[6,1.5]),section:'S200',sdl:10,live:0}],beams:[],openings:[],columns:Array.from({length:25},(_,i)=>({id:'C'+i,x:i*0.25,y:0,section:'WALL'}))};
+  const rc=runFEM(cp,0.25), cc1=rc.cases['SuperDead'], mid=rc.nodes.findIndex(n=>Math.abs(n.x-3)<1e-6&&Math.abs(n.y)<1e-6);
+  const mCant=cc1.nodalM22[mid], mTh=-10*1.5*1.5/2, mErr=Math.abs((mCant-mTh)/mTh)*100;
+  add('2. كابولي 1.5 m (q=10)','عزم الجذر (-wL²/2)',`${mTh.toFixed(2)} kN·m/m`,`${mCant.toFixed(2)} kN·m/m`,mErr,mErr<5);
+  // 3. BS 8110 hand calc
+  const ly=designSlabLayerJS('Ref',35,200,170,30,460), asH=35e6/(0.87*460*(170*0.95)), eAs=Math.abs((ly.asReq-asH)/asH)*100;
+  add('3. معادلة BS 8110-97 يدوياً','مساحة الحديد As (M=35, d=170)',`${asH.toFixed(2)} mm²/m`,`${ly.asReq.toFixed(2)} mm²/m (${ly.not})`,eAs,eAs<0.001);
+  // 4. .e2k round-trip
+  const rt=importE2kStr(exportE2kStr(bm));
+  add('4. تبادل ETABS (.e2k)','تصدير واستيراد المعياري','16 بلاطة / 3 فتحات',`${rt.elements.slabs.length} بلاطة / ${rt.elements.openings.length} فتحات`,null,rt.elements.slabs.length===16&&rt.elements.openings.length===3);
+  const passN=rows.filter(x=>x.ok).length;
+  $('verSummary').innerHTML=`<b style="color:${passN===rows.length?'var(--ac)':'var(--bad)'}">${passN}/${rows.length} PASS</b> (${Math.round(performance.now()-t0)} ms)`;
+  $('verBody').innerHTML=`<table><thead><tr><th>الاختبار</th><th>المعيار</th><th>المرجع</th><th>النتيجة</th><th>الفرق</th><th>الحالة</th></tr></thead><tbody>${rows.map(x=>`<tr><td><b>${x.g}</b></td><td>${x.t}</td><td>${x.ex}</td><td><b>${x.ac}</b></td><td>${x.err!==null?x.err.toFixed(3)+'%':'—'}</td><td>${bdgHtml(x.ok?'PASS':'FAIL')}</td></tr>`).join('')}</tbody></table>`;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// 3. Application State, Smooth 2D Contours, Extruded 3D, Modals
+// ═══════════════════════════════════════════════════════════════
+let project = buildBenchmark(2, 2), res = null, design = null, showDesign = false, desFace = 'both', desSub = 'slabs', calcTarget = null;
+let activeCase = 'ULS', overlay = 'M11', bmOverlay = 'none', viewMode = '2d';
+let showMesh = true, showBmVal = true, showRx = false, wireShadow = true, extrude3d = true, animate3d = false;
+let deformScale = 120, animPhase = 1, animRaf = 0;
+let tblKind = 'slabSum', sortCol = 0, sortAsc = true, inspectedBm = null;
+
+let v2 = { s: 25, ox: 70, oy: 520 }, sz2 = { w: 600, h: 480, dpr: 1 };
+let cam = { az: -0.68, el: 0.54, zoom: 22, panX: 0, panY: 0 }, sz3 = { w: 600, h: 480, dpr: 1 };
+
+const $ = id => document.getElementById(id);
+const toast = msg => { const el=$('toast'); el.textContent=msg; el.style.display='block'; clearTimeout(el._t); el._t=setTimeout(()=>el.style.display='none',2800) };
+const col = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || '#888';
+const w2s = p => [v2.ox + p[0]*v2.s, v2.oy - p[1]*v2.s];
+const s2w = (x,y) => [(x - v2.ox)/v2.s, (v2.oy - y)/v2.s];
+
+function selectOverlay(nextOv){
+  showDesign = false;
+  const prev = overlay;
+  overlay = nextOv;
+  if(res && nextOv !== 'none'){
+    if(nextOv === 'Uz' && res.cases['SLS'] && (activeCase === 'ULS' || prev !== 'Uz')) activeCase = 'SLS';
+    else if(nextOv !== 'Uz' && prev === 'Uz' && res.cases['ULS'] && activeCase === 'SLS') activeCase = 'ULS';
+  }
+  syncQuickBtns();
+  renderUI();
+}
+function syncQuickBtns(){
+  document.querySelectorAll('[data-ov]').forEach(b=>b.classList.toggle('p', b.dataset.ov===overlay));
+  document.querySelectorAll('[data-bov]').forEach(b=>b.classList.toggle('p', b.dataset.bov===bmOverlay));
+  $('btnRx').classList.toggle('p', showRx);
+  $('btnRxSide').classList.toggle('p', showRx);
+  $('btnDesBar').classList.toggle('p', showDesign);
+  $('btnDesHdr').classList.toggle('run', showDesign);
+  $('btnToggleDes').classList.toggle('p', showDesign);
+}
+
+function slabSummary(ac){
+  const m=new Map();
+  res.shells.forEach((sh,i)=>{
+    const sf=ac.shells[i];let wm=0;for(const n of sh.nodes)if(ac.nodalW[n]<wm)wm=ac.nodalW[n];
+    const o=m.get(sh.slabId)||{id:sh.slabId,sec:sh.section,a:0,m1p:-1e9,m1n:1e9,m2p:-1e9,m2n:1e9,vm:0,uz:0};
+    o.a+=sh.area;o.m1p=Math.max(o.m1p,sf.M11);o.m1n=Math.min(o.m1n,sf.M11);o.m2p=Math.max(o.m2p,sf.M22);o.m2n=Math.min(o.m2n,sf.M22);o.vm=Math.max(o.vm,sf.VMax);o.uz=Math.min(o.uz,wm);
+    m.set(sh.slabId,o);
+  });
+  return [...m.values()];
+}
+
+function syncCfg(){
+  $('inFcu').value=project.materials.fcu;$('inFy').value=project.materials.fy;$('inGamma').value=project.materials.gamma;$('inNu').value=project.materials.nu;
+  $('outEc').textContent=ecGPa(project.materials.fcu).toFixed(1)+' GPa';
+  $('inSlabT').value=project.sections.slabs[0]?.t??200;$('inSdl').value=project.elements.slabs[0]?.sdl??2;$('inLive').value=project.elements.slabs[0]?.live??2;
+  const xs=project.grid.x.map(a=>a.v),ys=project.grid.y.map(a=>a.v);
+  $('hdrMeta').textContent=`${(Math.max(...xs)-Math.min(...xs)).toFixed(2)}×${(Math.max(...ys)-Math.min(...ys)).toFixed(2)} m · ${project.elements.slabs.length} بلاطة · ${project.elements.beams.length} كمرة · ${project.elements.columns.length} عمود`;
+}
+
+function fit2D(){
+  const pts=[...project.grid.x.flatMap(a=>project.grid.y.map(b=>[a.v,b.v])),...project.elements.slabs.flatMap(s=>s.pts)];
+  const x0=Math.min(...pts.map(p=>p[0])),x1=Math.max(...pts.map(p=>p[0])),y0=Math.min(...pts.map(p=>p[1])),y1=Math.max(...pts.map(p=>p[1]));
+  const bw=Math.max(x1-x0,1),bh=Math.max(y1-y0,1),m=60,s=Math.max(2,Math.min((sz2.w-2*m)/bw,(sz2.h-2*m)/bh));
+  v2={s,ox:m+(sz2.w-2*m-bw*s)/2-x0*s,oy:m+(sz2.h-2*m-bh*s)/2+y1*s};draw2D();
+}
+function bounds3D(){
+  const xs=[...project.grid.x.map(a=>a.v),...project.elements.slabs.flatMap(s=>s.pts.map(q=>q[0]))];
+  const ys=[...project.grid.y.map(a=>a.v),...project.elements.slabs.flatMap(s=>s.pts.map(q=>q[1]))];
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),H=(project.sections.columns[0]?.height??3000)/1000;
+  return{cx:.5*(x0+x1),cy:.5*(y0+y1),cz:-.35*H,span:Math.max(Math.hypot(x1-x0,y1-y0),4),H};
+}
+function fit3D(az=-0.68, el=0.54){
+  const b=bounds3D(),z=Math.max(4,Math.min((Math.min(sz3.w,sz3.h)*0.72)/b.span,140));
+  cam={az,el,zoom:z,panX:0,panY:0};draw3D();
+}
+
+function drawLegend(ctx,lx,ly,lw,lh,field,caseName,mn,mx,C){
+  const gr=ctx.createLinearGradient(lx,0,lx+lw,0);gr.addColorStop(0,'hsl(240,84%,50%)');gr.addColorStop(.25,'hsl(180,84%,50%)');gr.addColorStop(.5,'hsl(120,84%,50%)');gr.addColorStop(.75,'hsl(60,84%,50%)');gr.addColorStop(1,'hsl(0,84%,50%)');
+  ctx.fillStyle=C.bg;ctx.globalAlpha=.92;ctx.fillRect(lx-6,ly-18,lw+12,42);ctx.globalAlpha=1;ctx.strokeStyle=C.ln;ctx.lineWidth=1;ctx.strokeRect(lx-6,ly-18,lw+12,42);
+  ctx.fillStyle=gr;ctx.fillRect(lx,ly,lw,lh);
+  ctx.fillStyle=C.ink;ctx.font='600 10px system-ui';ctx.textAlign='left';ctx.fillText(`${fieldLabel(field)} [${fieldUnit(field)}] (${caseName})`,lx,ly-5);
+  ctx.font='10px system-ui';ctx.fillStyle=C.mut;
+  ctx.textAlign='left';ctx.fillText(mn.toFixed(2),lx,ly+lh+11);
+  ctx.textAlign='center';ctx.fillText((.5*(mn+mx)).toFixed(2),lx+lw*.5,ly+lh+11);
+  ctx.textAlign='right';ctx.fillText(mx.toFixed(2),lx+lw,ly+lh+11);
+}
+
+function draw2D(){
+  if(viewMode==='3d')return;
+  const cv=$('cv2d'),ctx=cv.getContext('2d'),{w,h,dpr}=sz2;
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+  const C={bg:col('--pn'),ink:col('--ink'),mut:col('--mut'),ln:col('--ln'),ac:col('--ac'),bad:col('--bad')};
+  ctx.fillStyle=C.bg;ctx.fillRect(0,0,w,h);
+  const path=pts=>{ctx.beginPath();pts.forEach((q,i)=>{const[x,y]=w2s(q);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.closePath()};
+  const X=[...project.grid.x].sort((a,b)=>a.v-b.v),Y=[...project.grid.y].sort((a,b)=>a.v-b.v);
+  const[gx0,gy0]=w2s([X[0].v,Y[0].v]),[gx1,gy1]=w2s([X[X.length-1].v,Y[Y.length-1].v]);
+  ctx.lineWidth=1;ctx.setLineDash([7,4]);ctx.strokeStyle=C.mut;ctx.globalAlpha=.4;ctx.beginPath();
+  for(const a of X){const[x]=w2s([a.v,0]);ctx.moveTo(x,gy0+14);ctx.lineTo(x,gy1-14)}
+  for(const a of Y){const[,y]=w2s([0,a.v]);ctx.moveTo(gx0-14,y);ctx.lineTo(gx1+14,y)}
+  ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+  for(const s of project.elements.slabs){path(s.pts);ctx.fillStyle=C.ac;ctx.globalAlpha=.12;ctx.fill();ctx.globalAlpha=.65;ctx.strokeStyle=C.ac;ctx.lineWidth=1;ctx.stroke();ctx.globalAlpha=1}
+  const ac=res?.cases[activeCase];
+  if(res&&ac){
+    if(!showDesign&&overlay!=='none'&&ac.shells.length){
+      const nf=getNodalArr(ac,overlay), used=new Uint8Array(res.nodes.length);
+      for(const sh of res.shells)for(const nd of sh.nodes)used[nd]=1;
+      let mn=Infinity,mx=-Infinity;for(let i=0;i<res.nodes.length;i++)if(used[i]){if(nf[i]<mn)mn=nf[i];if(nf[i]>mx)mx=nf[i]}
+      const sp=Math.max(mx-mn,1e-6), N=res.shells.length>1500?3:4;
+      for(const sh of res.shells){
+        const[n0,n1,n2,n3]=sh.nodes,p0=res.nodes[n0],p1=res.nodes[n1],p2=res.nodes[n2],p3=res.nodes[n3],f0=nf[n0],f1=nf[n1],f2=nf[n2],f3=nf[n3];
+        const pt=(u,v)=>[(1-u)*(1-v)*p0.x+u*(1-v)*p1.x+u*v*p2.x+(1-u)*v*p3.x,(1-u)*(1-v)*p0.y+u*(1-v)*p1.y+u*v*p2.y+(1-u)*v*p3.y];
+        for(let a=0;a<N;a++){const u0=a/N,u1=(a+1)/N,um=.5*(u0+u1);for(let b=0;b<N;b++){const v0=b/N,v1=(b+1)/N,vm=.5*(v0+v1);const fv=(1-um)*(1-vm)*f0+um*(1-vm)*f1+um*vm*f2+(1-um)*vm*f3;path([pt(u0,v0),pt(u1,v0),pt(u1,v1),pt(u0,v1)]);const t=Math.max(0,Math.min(1,(fv-mn)/sp));ctx.fillStyle=`hsla(${((1-t)*240).toFixed(0)},84%,50%,0.74)`;ctx.fill()}}
+      }
+      drawLegend(ctx,12,h-38,205,10,overlay,ac.name,mn,mx,C);
+    }
+    if(showMesh){ctx.strokeStyle=C.ink;ctx.lineWidth=.55;ctx.globalAlpha=.28;for(const sh of res.shells){path(sh.nodes.map(n=>[res.nodes[n].x,res.nodes[n].y]));ctx.stroke()}ctx.globalAlpha=1}
+  }
+  for(const o of project.elements.openings){path(o.pts);ctx.fillStyle=C.bg;ctx.fill();ctx.strokeStyle=C.bad;ctx.lineWidth=1.5;ctx.setLineDash([4,3]);ctx.stroke();ctx.setLineDash([])}
+  ctx.strokeStyle=C.ink;ctx.lineWidth=2.3;ctx.globalAlpha=.78;
+  for(const b of project.elements.beams){const[a,z]=beamLine(b).map(w2s);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(z[0],z[1]);ctx.stroke()}
+  ctx.globalAlpha=1;
+  ctx.fillStyle=C.ink;for(const k of project.elements.columns){const[x,y]=w2s([k.x,k.y]);ctx.fillRect(x-4,y-4,8,8)}
+  if(res&&ac&&bmOverlay!=='none'){
+    const bMap=new Map(project.elements.beams.map(b=>[b.id,b]));
+    const gMax=Math.max(1e-3,...ac.beams.flatMap(br=>br.stations.map(st=>Math.abs(bmOverlay==='M3'?st.M3:bmOverlay==='V2'?st.V2:st.T))));
+    const dH=Math.max(18,Math.min(44,v2.s*0.9));
+    for(const br of ac.beams){
+      const b=bMap.get(br.beamId);if(!b||br.stations.length<2)continue;
+      const[p1,p2]=beamLine(b),s1=w2s(p1),s2=w2s(p2),sdx=s2[0]-s1[0],sdy=s2[1]-s1[1],sL=Math.hypot(sdx,sdy)||1,nx=-sdy/sL,ny=sdx/sL;
+      let pkV=0,pkP=s1;const pts=[];
+      for(const st of br.stations){const fr=st.s/Math.max(br.length,1e-6),bx=s1[0]+sdx*fr,by=s1[1]+sdy*fr,val=bmOverlay==='M3'?st.M3:bmOverlay==='V2'?st.V2:st.T,off=(val/gMax)*dH,pt=[bx+nx*off,by+ny*off];pts.push(pt);if(Math.abs(val)>Math.abs(pkV)){pkV=val;pkP=pt}}
+      ctx.beginPath();ctx.moveTo(s1[0],s1[1]);pts.forEach(p=>ctx.lineTo(p[0],p[1]));ctx.lineTo(s2[0],s2[1]);ctx.closePath();
+      ctx.fillStyle=bmOverlay==='M3'?'rgba(11,110,114,0.24)':bmOverlay==='V2'?'rgba(21,101,192,0.24)':'rgba(106,27,154,0.24)';ctx.fill();
+      ctx.strokeStyle=bmOverlay==='M3'?'#0b6e72':bmOverlay==='V2'?'#1565c0':'#6a1b9a';ctx.lineWidth=1.6;ctx.stroke();
+      if(showBmVal&&sL>36&&Math.abs(pkV)>0.05){ctx.font='600 10px system-ui';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle=C.bg;ctx.strokeText(pkV.toFixed(1),pkP[0],pkP[1]-3);ctx.fillStyle=C.bad;ctx.fillText(pkV.toFixed(1),pkP[0],pkP[1]-3)}
+    }
+  }
+  if(res&&ac&&showRx){
+    ctx.font='600 10.5px system-ui';ctx.textAlign='center';
+    for(const cr of ac.columns){const[x,y]=w2s([cr.x,cr.y]),tx=`${cr.Fz.toFixed(1)} kN`,tw=ctx.measureText(tx).width+8;ctx.fillStyle=C.bg;ctx.globalAlpha=.92;ctx.fillRect(x-tw/2,y-22,tw,15);ctx.globalAlpha=1;ctx.strokeStyle=C.bad;ctx.lineWidth=1;ctx.strokeRect(x-tw/2,y-22,tw,15);ctx.fillStyle=C.bad;ctx.fillText(tx,x,y-11)}
+  }
+  // Phase 5: BS 8110 Design Overlay on 2D Plan
+  if(showDesign && design){
+    const sFill = st => st==='FAIL'?'rgba(179,38,30,0.28)':st==='WARN'?'rgba(230,126,34,0.26)':'rgba(22,138,72,0.22)';
+    const sStrk = st => st==='FAIL'?'#b3261e':st==='WARN'?'#d97706':'#15803d';
+    const sdMap = new Map(design.slabs.map(x=>[x.id,x])), bdMap = new Map(design.beams.map(x=>[x.id,x])), cdMap = new Map(design.columns.map(x=>[x.id,x]));
+    for(const sl of project.elements.slabs){
+      const sd = sdMap.get(sl.id); if(!sd) continue;
+      path(sl.pts); ctx.fillStyle=sFill(sd.status); ctx.fill(); ctx.strokeStyle=sStrk(sd.status); ctx.lineWidth=sd.status==='FAIL'?2.3:1.4; ctx.stroke();
+    }
+    for(const o of project.elements.openings){path(o.pts);ctx.fillStyle=C.bg;ctx.fill();ctx.strokeStyle=C.bad;ctx.lineWidth=1.5;ctx.setLineDash([4,3]);ctx.stroke();ctx.setLineDash([])}
+    for(const b of project.elements.beams){
+      const bd = bdMap.get(b.id); if(!bd) continue;
+      const [a,z] = beamLine(b).map(w2s);
+      ctx.strokeStyle=sStrk(bd.status); ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(z[0],z[1]); ctx.stroke();
+      const sL=Math.hypot(z[0]-a[0],z[1]-a[1]);
+      if(sL>56){const ang=Math.atan2(z[1]-a[1],z[0]-a[0]),rot=ang>Math.PI/2||ang<-Math.PI/2?ang+Math.PI:ang;ctx.save();ctx.translate((a[0]+z[0])/2,(a[1]+z[1])/2);ctx.rotate(rot);ctx.font='600 9.5px system-ui';ctx.textAlign='center';const t=`${bd.top.not}T/${bd.bot.not}B · ${bd.linkNot}`;ctx.lineWidth=3;ctx.strokeStyle=C.bg;ctx.strokeText(t,0,-5);ctx.fillStyle=sStrk(bd.status);ctx.fillText(t,0,-5);ctx.restore()}
+    }
+    for(const k of project.elements.columns){
+      const cd=cdMap.get(k.id); if(!cd) continue;
+      const [x,y]=w2s([k.x,k.y]); ctx.fillStyle=sStrk(cd.status); ctx.fillRect(x-5,y-5,10,10);
+      const t=`${Math.round(cd.util*100)}%`; ctx.font='700 9.5px system-ui'; ctx.textAlign='center'; ctx.lineWidth=3; ctx.strokeStyle=C.bg; ctx.strokeText(t,x,y+15); ctx.fillStyle=sStrk(cd.status); ctx.fillText(t,x,y+15);
+    }
+    ctx.textAlign='center';
+    for(const sl of project.elements.slabs){
+      const sd=sdMap.get(sl.id); if(!sd) continue;
+      const xs=sl.pts.map(q=>q[0]),ys=sl.pts.map(q=>q[1]),[cx,cy]=w2s([.5*(Math.min(...xs)+Math.max(...xs)),.5*(Math.min(...ys)+Math.max(...ys))]);
+      const pw=(Math.max(...xs)-Math.min(...xs))*v2.s, ph=(Math.max(...ys)-Math.min(...ys))*v2.s;
+      if(pw<32||ph<22) continue;
+      const lines=[`${sl.id} [${sd.status}]`];
+      if(pw>62&&ph>32){
+        if(desFace!=='top') lines.push(`B: ${sd.botX.not}/${sd.botY.not}`);
+        if(desFace!=='bot'&&ph>44) lines.push(`T: ${sd.topX.not}/${sd.topY.not}`);
+      }
+      lines.forEach((tx,i)=>{ctx.font=i===0?'700 11.5px system-ui':'600 10px system-ui';ctx.fillStyle=i===0?sStrk(sd.status):C.ink;const ty=cy+(i-(lines.length-1)/2)*13+4;ctx.lineWidth=3;ctx.strokeStyle=C.bg;ctx.strokeText(tx,cx,ty);ctx.fillText(tx,cx,ty)});
+    }
+  }
+  const bub=(x,y,t)=>{ctx.beginPath();ctx.arc(x,y,11,0,7);ctx.fillStyle=C.bg;ctx.fill();ctx.strokeStyle=C.ac;ctx.lineWidth=1.4;ctx.stroke();ctx.fillStyle=C.ink;ctx.font='600 11px system-ui';ctx.textAlign='center';ctx.fillText(t,x,y+4)};
+  X.forEach(a=>bub(w2s([a.v,0])[0],gy1-26,a.name));Y.forEach(a=>bub(gx0-26,w2s([0,a.v])[1],a.name));
+}
+
+function drawPrism(ctx,proj,corners,rgb,stroke,alpha=.9){
+  const p=corners.map(([x,y,z])=>proj(x,y,z));
+  const fs=[[[4,5,6,7],1],[[0,1,5,4],.82],[[1,2,6,5],.68],[[2,3,7,6],.78],[[3,0,4,7],.9],[[0,3,2,1],.56]]
+    .map(([i,sh])=>({i,sh,d:.25*(p[i[0]][2]+p[i[1]][2]+p[i[2]][2]+p[i[3]][2])})).sort((a,b)=>a.d-b.d);
+  ctx.globalAlpha=alpha;
+  for(const f of fs){
+    ctx.beginPath();ctx.moveTo(p[f.i[0]][0],p[f.i[0]][1]);ctx.lineTo(p[f.i[1]][0],p[f.i[1]][1]);ctx.lineTo(p[f.i[2]][0],p[f.i[2]][1]);ctx.lineTo(p[f.i[3]][0],p[f.i[3]][1]);ctx.closePath();
+    ctx.fillStyle=`rgb(${Math.round(rgb[0]*f.sh)},${Math.round(rgb[1]*f.sh)},${Math.round(rgb[2]*f.sh)})`;ctx.fill();
+    ctx.strokeStyle=stroke;ctx.lineWidth=.55;ctx.stroke();
+  }
+  ctx.globalAlpha=1;
+}
+
+function draw3D(){
+  if(viewMode==='2d')return;
+  const cv=$('cv3d'),ctx=cv.getContext('2d'),{w,h,dpr}=sz3;
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+  const C={bg:col('--pn'),ink:col('--ink'),mut:col('--mut'),ln:col('--ln'),ac:col('--ac'),bad:col('--bad')};
+  ctx.fillStyle=C.bg;ctx.fillRect(0,0,w,h);
+  const{cx,cy,cz,H}=bounds3D(),ca=Math.cos(cam.az),sa=Math.sin(cam.az),ce=Math.cos(cam.el),se=Math.sin(cam.el),mx=w*0.5+cam.panX,my=h*0.52+cam.panY;
+  const proj=(x,y,z)=>{const dx=x-cx,dy=y-cy,dz=z-cz,rx=dx*ca-dy*sa,ry=dx*sa+dy*ca;return[mx+rx*cam.zoom,my-(ry*se+dz*ce)*cam.zoom,ry*ce-dz*se]};
+  const X=[...project.grid.x].sort((a,b)=>a.v-b.v),Y=[...project.grid.y].sort((a,b)=>a.v-b.v);
+  ctx.strokeStyle=C.mut;ctx.lineWidth=.8;ctx.globalAlpha=.25;ctx.setLineDash([5,4]);ctx.beginPath();
+  for(const a of X){const p0=proj(a.v,Y[0].v,-H),p1=proj(a.v,Y[Y.length-1].v,-H);ctx.moveTo(p0[0],p0[1]);ctx.lineTo(p1[0],p1[1])}
+  for(const a of Y){const p0=proj(X[0].v,a.v,-H),p1=proj(X[X.length-1].v,a.v,-H);ctx.moveTo(p0[0],p0[1]);ctx.lineTo(p1[0],p1[1])}
+  ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+
+  const cMap=new Map(project.sections.columns.map(s=>[s.name,s]));
+  const ac=res?.cases[activeCase],rxMap=new Map(ac?.columns.map(c=>[c.columnId,c])||[]),maxFz=Math.max(ac?.sum.maxFz||1,1);
+  const cols3=project.elements.columns.map(k=>{const s=cMap.get(k.section)||project.sections.columns[0],top=proj(k.x,k.y,0),bot=proj(k.x,k.y,-(s.height||3000)/1000);return{k,bx:(s.b||300)/1000,hy:(s.h||300)/1000,hc:(s.height||3000)/1000,top,bot,d:.5*(top[2]+bot[2])}}).sort((a,b)=>a.d-b.d);
+  for(const c of cols3){
+    if(extrude3d){
+      const x0=c.k.x-c.bx/2,x1=c.k.x+c.bx/2,y0=c.k.y-c.hy/2,y1=c.k.y+c.hy/2;
+      drawPrism(ctx,proj,[[x0,y0,-c.hc],[x1,y0,-c.hc],[x1,y1,-c.hc],[x0,y1,-c.hc],[x0,y0,0],[x1,y0,0],[x1,y1,0],[x0,y1,0]],[112,134,146],C.ink,.9);
+    }else{
+      ctx.strokeStyle=C.ink;ctx.lineWidth=Math.max(2.5,Math.min(7,cam.zoom*0.2));ctx.globalAlpha=.65;ctx.beginPath();ctx.moveTo(c.bot[0],c.bot[1]);ctx.lineTo(c.top[0],c.top[1]);ctx.stroke();ctx.globalAlpha=1;
+    }
+    ctx.fillStyle=C.ac;ctx.fillRect(c.bot[0]-5,c.bot[1]-2,10,4);
+    if(showRx&&ac){const cr=rxMap.get(c.k.id);if(cr){const L=14+32*(Math.abs(cr.Fz)/maxFz),[bx,by]=c.bot;ctx.strokeStyle=C.bad;ctx.fillStyle=C.bad;ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(bx,by+L);ctx.lineTo(bx,by+3);ctx.stroke();ctx.beginPath();ctx.moveTo(bx,by+2);ctx.lineTo(bx-4,by+9);ctx.lineTo(bx+4,by+9);ctx.closePath();ctx.fill();ctx.font='600 10px system-ui';ctx.textAlign='center';ctx.fillText(cr.Fz.toFixed(0),bx,by+L+11)}}
+  }
+  if(!res||wireShadow){
+    ctx.strokeStyle=C.mut;ctx.lineWidth=1;ctx.globalAlpha=res?.35:.7;ctx.setLineDash(res?[4,3]:[]);
+    for(const s of project.elements.slabs){ctx.beginPath();s.pts.forEach((pt,i)=>{const[sx,sy]=proj(pt[0],pt[1],0);i?ctx.lineTo(sx,sy):ctx.moveTo(sx,sy)});ctx.closePath();ctx.stroke()}
+    ctx.setLineDash([]);ctx.globalAlpha=1;
+  }
+  if(res&&ac){
+    const scM=(deformScale*animPhase)/1000,field=overlay==='none'?'Uz':overlay,nf=getNodalArr(ac,field);
+    const used=new Uint8Array(res.nodes.length);for(const sh of res.shells)for(const nd of sh.nodes)used[nd]=1;
+    let mn=Infinity,mx=-Infinity;for(let i=0;i<res.nodes.length;i++)if(used[i]){if(nf[i]<mn)mn=nf[i];if(nf[i]>mx)mx=nf[i]}
+    const sp=Math.max(mx-mn,1e-6);
+    const zOf=id=>ac.nodalW[id]*scM;
+    const pN=res.nodes.map(nd=>proj(nd.x,nd.y,zOf(nd.id)));
+    if(extrude3d){
+      const bm3=res.beams.map(bm=>{const a=res.nodes[bm.n1],b=res.nodes[bm.n2],za=zOf(bm.n1),zb=zOf(bm.n2);return{bm,a,b,za,zb,d:proj(.5*(a.x+b.x),.5*(a.y+b.y),.5*(za+zb)-bm.h*.5)[2]}}).sort((x,y)=>x.d-y.d);
+      for(const bi of bm3){const dx=bi.b.x-bi.a.x,dy=bi.b.y-bi.a.y,L=Math.hypot(dx,dy)||1,nx=(-dy/L)*bi.bm.b*.5,ny=(dx/L)*bi.bm.b*.5,hB=bi.bm.h;drawPrism(ctx,proj,[[bi.a.x-nx,bi.a.y-ny,bi.za-hB],[bi.b.x-nx,bi.b.y-ny,bi.zb-hB],[bi.b.x+nx,bi.b.y+ny,bi.zb-hB],[bi.a.x+nx,bi.a.y+ny,bi.za-hB],[bi.a.x-nx,bi.a.y-ny,bi.za],[bi.b.x-nx,bi.b.y-ny,bi.zb],[bi.b.x+nx,bi.b.y+ny,bi.zb],[bi.a.x+nx,bi.a.y+ny,bi.za]],[72,102,118],C.ink,.76)}
+      const eUse=new Map();for(const sh of res.shells)for(let i=0;i<4;i++){const a=sh.nodes[i],b=sh.nodes[(i+1)%4],k=a<b?a+'_'+b:b+'_'+a;const ex=eUse.get(k);if(ex)ex.c++;else eUse.set(k,{n1:a,n2:b,t:sh.t,c:1})}
+      const sks=[];for(const e of eUse.values())if(e.c===1){const a=res.nodes[e.n1],b=res.nodes[e.n2],p0=pN[e.n1],p1=pN[e.n2],b1=proj(b.x,b.y,zOf(e.n2)-e.t),b0=proj(a.x,a.y,zOf(e.n1)-e.t);sks.push({p0,p1,b1,b0,d:.25*(p0[2]+p1[2]+b1[2]+b0[2])})}
+      sks.sort((a,b)=>a.d-b.d);ctx.fillStyle='rgba(22,48,58,0.45)';ctx.strokeStyle=C.ink;ctx.lineWidth=.55;
+      for(const s of sks){ctx.beginPath();ctx.moveTo(s.p0[0],s.p0[1]);ctx.lineTo(s.p1[0],s.p1[1]);ctx.lineTo(s.b1[0],s.b1[1]);ctx.lineTo(s.b0[0],s.b0[1]);ctx.closePath();ctx.fill();ctx.stroke()}
+    }
+    const faces=res.shells.map(sh=>({sh,val:sh.nodes.reduce((s,n)=>s+nf[n],0)/4,d:sh.nodes.reduce((a,n)=>a+pN[n][2],0)/4})).sort((a,b)=>a.d-b.d);
+    for(const f of faces){
+      const pts=f.sh.nodes.map(n=>pN[n]);ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.closePath();
+      if(overlay!=='none'){const t=Math.max(0,Math.min(1,(f.val-mn)/sp));ctx.fillStyle=`hsla(${((1-t)*240).toFixed(0)},84%,50%,0.8)`}else{ctx.fillStyle=C.ac;ctx.globalAlpha=.38}
+      ctx.fill();ctx.globalAlpha=1;
+      if(showMesh){ctx.strokeStyle=C.ink;ctx.lineWidth=.5;ctx.globalAlpha=.34;ctx.stroke();ctx.globalAlpha=1}
+    }
+    ctx.strokeStyle=C.ink;ctx.lineWidth=extrude3d?1.4:2.2;ctx.globalAlpha=extrude3d?.55:.85;ctx.beginPath();
+    for(const bm of res.beams){const a=pN[bm.n1],z=pN[bm.n2];ctx.moveTo(a[0],a[1]);ctx.lineTo(z[0],z[1])}
+    ctx.stroke();ctx.globalAlpha=1;
+    if(overlay!=='none')drawLegend(ctx,12,h-38,205,10,field,ac.name,mn,mx,C);
+  }
+}
+
+function redrawAll(){ draw2D(); draw3D() }
+
+function renderUI(){
+  if(!res)return;
+  $('btnDesHdr').disabled=false;$('btnTables').disabled=false;$('btnXlsx').disabled=false;$('btnPdf').disabled=false;$('btnPrintAr').disabled=false; renderDesignPanel(); dbSave(project.name+' (تلقائي)','__auto__');
+  const opts=res.order.map(c=>`<option value="${c}">${c}</option>`).join('');
+  $('caseSel').innerHTML=opts;$('caseSel').value=activeCase;
+  $('tblCaseSel').innerHTML=opts;$('tblCaseSel').value=activeCase;
+  $('bmCasePick').innerHTML=opts;$('bmCasePick').value=activeCase;
+  const ac=res.cases[activeCase];
+  $('anSummary').innerHTML=`
+    <h3>الاتزان (${ac.name})</h3>
+    <div class="kv"><span>الأحمال ΣP</span><b>${r2(ac.eq.app)} kN</b></div>
+    <div class="kv"><span>ردود الأفعال ΣRz</span><b>${r2(ac.eq.rx)} kN</b></div>
+    <div class="kv"><span>خطأ الاتزان</span><b style="color:var(--ac)">${ac.eq.errPct.toFixed(4)} %</b></div>
+    <h3>القيم القصوى</h3>
+    <div class="kv"><span>أقصى هبوط Uz</span><b>${r2(ac.sum.minW)} mm</b></div>
+    <div class="kv"><span>M11 (+ / −)</span><span>${r2(ac.sum.maxM11)} / ${r2(ac.sum.minM11)}</span></div>
+    <div class="kv"><span>M22 (+ / −)</span><span>${r2(ac.sum.maxM22)} / ${r2(ac.sum.minM22)}</span></div>
+    <div class="kv"><span>أقصى قص VMax</span><span>${r2(ac.sum.maxV)} kN/m</span></div>
+    <div class="kv"><span>أقصى رد فعل Fz</span><b>${r2(ac.sum.maxFz)} kN</b></div>
+    <div class="kv"><span>الزمن / العقد</span><span>${res.ms} ms / ${res.nodes.length}</span></div>
+  `;
+  $('sideBeamTbl').innerHTML=`<table><thead><tr><th>الكمرة</th><th>M3+/−</th><th>V2</th><th></th></tr></thead><tbody>${ac.beams.map(b=>`<tr><td><b>${b.beamId}</b></td><td>${r2(b.maxM3)} / ${r2(b.minM3)}</td><td>${r2(b.maxV2)}</td><td><button class="btn sm" onclick="openBeamModal('${b.beamId}')">📊</button></td></tr>`).join('')}</tbody></table>`;
+  if($('tblModal').classList.contains('open')) renderTblModal();
+  if($('bmModal').classList.contains('open') && inspectedBm) renderBeamModal();
+  redrawAll();
+}
+
+
+const bdgHtml = st => `<span class="bdg ${st==='FAIL'?'bad':st==='WARN'?'warn':'ok'}">${st==='FAIL'?'FAIL/O·S':st}</span>`;
+function renderDesignPanel(){
+  if(!design) return;
+  const s = design.sum;
+  $('desSummary').innerHTML = `
+    <h3>ملخص الأمان (${design.ulsName} / ${design.slsName})</h3>
+    <div class="kv"><span>البلاطات</span><span><b style="color:var(--ac)">${s.sP} PASS</b>${s.sF?` · <b style="color:var(--bad)">${s.sF} FAIL</b>`:''}</span></div>
+    <div class="kv"><span>الكمرات</span><span><b style="color:var(--ac)">${s.bP} PASS</b>${s.bF?` · <b style="color:var(--bad)">${s.bF} FAIL</b>`:''}</span></div>
+    <div class="kv"><span>الأعمدة</span><span><b style="color:var(--ac)">${s.cP} PASS</b>${s.cF?` · <b style="color:var(--bad)">${s.cF} FAIL</b>`:''}</span></div>
+  `;
+  const box = $('desListBox');
+  if(desSub==='slabs'){
+    box.innerHTML = `<table><thead><tr><th>بلاطة</th><th>B1 / B2</th><th>T1 / T2</th><th>حالة</th><th></th></tr></thead><tbody>${design.slabs.map(x=>`<tr><td><b>${x.id}</b></td><td>${x.botX.not}/${x.botY.not}</td><td>${x.topX.not}/${x.topY.not}</td><td>${bdgHtml(x.status)}</td><td><button class="btn sm" onclick="openCalcModal('slab','${x.id}')">📝</button></td></tr>`).join('')}</tbody></table>`;
+  } else if(desSub==='beams'){
+    box.innerHTML = `<table><thead><tr><th>كمرة</th><th>علوي/سفلي</th><th>كانات</th><th>حالة</th><th></th></tr></thead><tbody>${design.beams.map(x=>`<tr><td><b>${x.id}</b></td><td>${x.top.not}/${x.bot.not}</td><td>${x.linkNot}</td><td>${bdgHtml(x.status)}</td><td><button class="btn sm" onclick="openCalcModal('beam','${x.id}')">📝</button></td></tr>`).join('')}</tbody></table>`;
+  } else {
+    box.innerHTML = `<table><thead><tr><th>عمود</th><th>Fz</th><th>الاستغلال</th><th>تسليح</th><th></th></tr></thead><tbody>${design.columns.map(x=>`<tr><td><b>${x.id}</b></td><td>${x.N.toFixed(0)}</td><td>${bdgHtml(x.status)} ${(x.util*100).toFixed(0)}%</td><td>${x.not}</td><td><button class="btn sm" onclick="openCalcModal('col','${x.id}')">📝</button></td></tr>`).join('')}</tbody></table>`;
+  }
+}
+window.openCalcModal = (kind, id) => {
+  if(!design) return;
+  calcTarget = { kind, id };
+  $('calcModal').classList.add('open');
+  const list = kind==='slab' ? design.slabs : kind==='beam' ? design.beams : design.columns;
+  $('calcPick').innerHTML = list.map(x=>`<option value="${x.id}">${x.id} (${x.status})</option>`).join('');
+  $('calcPick').value = id;
+  renderCalcModal();
+};
+function renderCalcModal(){
+  if(!design || !calcTarget) return;
+  const { kind, id } = calcTarget;
+  const item = (kind==='slab' ? design.slabs : kind==='beam' ? design.beams : design.columns).find(x=>x.id===id);
+  if(!item) return;
+  $('calcTitle').textContent = `📝 خطوات الحساب (BS 8110-97) — ${item.id} (${item.sec})`;
+  const warnH = item.warns.length ? `<div class="warn-box"><b>⚠ تنبيهات التصميم:</b><ul>${item.warns.map(w=>`<li>${w}</li>`).join('')}</ul></div>` : '';
+  const stepsH = `<div class="calc-steps">${item.steps.map(st=>`<div class="calc-card ${st.st==='FAIL'?'bad':st.st==='WARN'?'warn':''}"><div class="calc-hd"><b>${st.t}</b>${st.st?bdgHtml(st.st):''}</div><div class="calc-eq">${st.eq}</div><div>${st.sub}</div><div class="calc-res">➔ ${st.res}</div></div>`).join('')}</div>`;
+  $('calcBody').innerHTML = warnH + stepsH;
+}
+
+function getTblData(){
+  const ac=res.cases[activeCase];
+  if(tblKind==='slabSum') return{h:['البلاطة','القطاع','المساحة m²','M11+','M11−','M22+','M22−','VMax','Min Uz mm'],rows:slabSummary(ac).map(s=>[s.id,s.sec,r2(s.a),r2(s.m1p),r2(s.m1n),r2(s.m2p),r2(s.m2n),r2(s.vm),r2(s.uz)])};
+  if(tblKind==='shells') return{h:['عنصر','البلاطة','X','Y','M11','M22','M12','Mx*','My*','MMax','MMin','V13','V23','VMax'],rows:ac.shells.map(s=>[s.elemId,s.slabId,r2(s.cx),r2(s.cy),r2(s.M11),r2(s.M22),r2(s.M12),r2(woodArmer(s.M11,s.M12)),r2(woodArmer(s.M22,s.M12)),r2(s.MMax),r2(s.MMin),r2(s.V13),r2(s.V23),r2(s.VMax)])};
+  if(tblKind==='beams') return{h:['الكمرة','القطاع','الطول','M3+','M3−','V2 max','T max'],rows:ac.beams.map(b=>[b.beamId,b.section,r2(b.length),r2(b.maxM3),r2(b.minM3),r2(b.maxV2),r2(b.maxT)])};
+  if(tblKind==='columns') return{h:['العمود','القطاع','X','Y','Fz (kN)','Mx','My'],rows:ac.columns.map(c=>[c.columnId,c.section,r2(c.x),r2(c.y),r2(c.Fz),r2(c.Mx),r2(c.My)])};
+  if(tblKind==='slabDes'&&design) return{h:['البلاطة','h mm','النوع','B1 (X)','B2 (Y)','T1 (X)','T2 (Y)','قص v/vc','L/d','الحالة'],rows:design.slabs.map(s=>[s.id,s.h,s.kind,s.botX.not,s.botY.not,s.topX.not,s.topY.not,`${r2(s.v)}/${r2(s.vc)}`,`${r2(s.actualLd)}/${r2(s.allowLd)}`,s.status])};
+  if(tblKind==='beamDes'&&design) return{h:['الكمرة','القطاع','M3+','سفلي','M3−','علوي','V2','كانات','الحالة'],rows:design.beams.map(b=>[b.id,b.sec,r2(b.bot.M),b.bot.not,r2(b.top.M),b.top.not,r2(b.vEd),b.linkNot,b.status])};
+  if(tblKind==='colDes'&&design) return{h:['العمود','القطاع','N kN','Ncap kN','استغلال %','تسليح','الحالة'],rows:design.columns.map(c=>[c.id,c.sec,r2(c.N),r2(c.nCap),r2(c.util*100),c.not,c.status])};
+  return{h:['العقدة','X','Y','Uz (mm)'],rows:res.nodes.map(n=>[n.id,r2(n.x),r2(n.y),r3(ac.nodalW[n.id])])};
+}
+
+function renderTblModal(){
+  if(!res)return;
+  const {h,rows}=getTblData(),q=$('tblSearch').value.trim().toLowerCase();
+  const f=q?rows.filter(r=>r.some(v=>String(v).toLowerCase().includes(q))):[...rows];
+  f.sort((a,b)=>{const va=a[sortCol],vb=b[sortCol],c=typeof va==='number'&&typeof vb==='number'?va-vb:String(va).localeCompare(String(vb),undefined,{numeric:true});return sortAsc?c:-c});
+  $('tblTitle').textContent=`📋 جداول نتائج التحليل (Ctrl+T) — ${activeCase}`;
+  $('tblBody').innerHTML=`<table><thead><tr>${h.map((x,i)=>`<th onclick="sortTbl(${i})">${x} ${sortCol===i?(sortAsc?'▲':'▼'):''}</th>`).join('')}${tblKind==='beams'?'<th>مخطط</th>':''}</tr></thead><tbody>${f.slice(0,500).map(r=>`<tr>${r.map((v,i)=>`<td>${i===0?'<b>'+v+'</b>':v}</td>`).join('')}${tblKind==='beams'?`<td><button class="btn sm" onclick="closeTbl();openBeamModal('${r[0]}')">📊</button></td>`:''}</tr>`).join('')}</tbody></table>`;
+  $('tblFoot').innerHTML=`<span class="mut">الصفوف: <b>${f.length}</b></span>${tblKind==='columns'?`<span>ΣFz = <b>${r2(f.reduce((s,r)=>s+Number(r[4]),0))} kN</b></span>`:''}`;
+}
+window.sortTbl = i => { if(sortCol===i)sortAsc=!sortAsc;else{sortCol=i;sortAsc=true} renderTblModal() };
+window.closeTbl = () => $('tblModal').classList.remove('open');
+
+function interpSt(sts, s){
+  if(!sts.length)return{s:0,V2:0,M3:0,T:0,Uz:0};
+  if(s<=sts[0].s)return sts[0];const last=sts[sts.length-1];if(s>=last.s)return last;
+  for(let i=0;i<sts.length-1;i++){const a=sts[i],b=sts[i+1];if(s>=a.s&&s<=b.s){const t=(b.s-a.s)>1e-9?(s-a.s)/(b.s-a.s):0;return{s,V2:a.V2+t*(b.V2-a.V2),M3:a.M3+t*(b.M3-a.M3),T:a.T+t*(b.T-a.T),Uz:a.Uz+t*(b.Uz-a.Uz)}}}
+  return last;
+}
+function svgDiag(title,unit,sts,L,get,curS,flipY,cPos,cNeg){
+  const W=580,H=118,pL=48,pR=14,pT=20,pB=18,pw=W-pL-pR,ph=H-pT-pB,vals=sts.map(get),mxA=Math.max(1e-3,...vals.map(Math.abs)),yz=pT+ph*.5;
+  const sx=s=>pL+(s/Math.max(L,1e-6))*pw,sy=v=>yz+((flipY?1:-1)*(v/mxA)*(ph*.42));
+  const pts=sts.map(st=>`${sx(st.s).toFixed(1)},${sy(get(st)).toFixed(1)}`).join(' ');
+  const area=`M ${sx(sts[0].s).toFixed(1)},${yz.toFixed(1)} `+sts.map(st=>`L ${sx(st.s).toFixed(1)},${sy(get(st)).toFixed(1)}`).join(' ')+` L ${sx(sts[sts.length-1].s).toFixed(1)},${yz.toFixed(1)} Z`;
+  const cv=get(interpSt(sts,curS)),cx=sx(curS),cy=sy(cv);
+  return `<div class="diag-card"><div class="diag-hd"><b>${title} (${unit})</b><span class="mut">Max: <b style="color:${cPos}">${r2(Math.max(...vals))}</b> · Min: <b style="color:${cNeg}">${r2(Math.min(...vals))}</b></span></div><svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block"><line x1="${pL}" y1="${yz}" x2="${W-pR}" y2="${yz}" stroke="var(--mut)" stroke-dasharray="4 3"/><path d="${area}" fill="${cv>=0?cPos:cNeg}" fill-opacity="0.2"/><polyline fill="none" stroke="${cPos}" stroke-width="2.2" points="${pts}"/><line x1="${cx}" y1="${pT}" x2="${cx}" y2="${H-pB}" stroke="var(--ink)" stroke-dasharray="3 2"/><circle cx="${cx}" cy="${cy}" r="4" fill="var(--bad)"/><text x="${pL-5}" y="${yz+3}" text-anchor="end" font-size="10" fill="var(--mut)">0</text><text x="${cx>W-110?cx-8:cx+8}" y="${pT+10}" text-anchor="${cx>W-110?'end':'start'}" font-size="11" font-weight="600" fill="var(--ink)">${r2(cv)} ${unit}</text></svg></div>`;
+}
+window.openBeamModal = id => {
+  if(!res)return;inspectedBm=id;$('bmModal').classList.add('open');
+  const ac=res.cases[activeCase];$('bmPick').innerHTML=ac.beams.map(b=>`<option value="${b.beamId}">${b.beamId} (${b.section})</option>`).join('');
+  $('bmPick').value=id;$('bmRange').value='0.5';renderBeamModal();
+};
+function renderBeamModal(){
+  const ac=res.cases[activeCase],bm=ac.beams.find(b=>b.beamId===inspectedBm);if(!bm)return;
+  const s=parseFloat($('bmRange').value)*bm.length,st=interpSt(bm.stations,s);
+  $('bmTitle').textContent=`📊 مخططات القوى والترخيم — ${bm.beamId} (${bm.section} · L=${r2(bm.length)} m)`;
+  $('bmCharts').innerHTML=
+    svgDiag('Moment 3-3 (موجب سفلي = شد سفلي)','kN·m',bm.stations,bm.length,x=>x.M3,s,true,'#0b6e72','#b3261e')+
+    svgDiag('Shear 2-2','kN',bm.stations,bm.length,x=>x.V2,s,false,'#1565c0','#d84315')+
+    svgDiag('Deflection Uz (لأسفل سالب)','mm',bm.stations,bm.length,x=>x.Uz,s,false,'#2e7d32','#b3261e')+
+    svgDiag('Torsion T','kN·m',bm.stations,bm.length,x=>x.T,s,false,'#6a1b9a','#6a1b9a');
+  $('bmPosTxt').textContent=`s = ${r2(s)} m / ${r2(bm.length)} m`;
+  $('bmReadout').innerHTML=`<span>M3 = <b>${r2(st.M3)} kN·m</b></span><span>V2 = <b>${r2(st.V2)} kN</b></span><span>Uz = <b>${r2(st.Uz)} mm</b></span><span>T = <b>${r2(st.T)} kN·m</b></span>`;
+}
+
+function doExportXlsx(){
+  if(!res)return;const ac=res.cases[activeCase];
+  exportXlsx([
+    {name:'Summary',headers:['Parameter','Value','Unit'],rows:[['Project',project.name,'-'],['Case',ac.name,'-'],['fcu',project.materials.fcu,'MPa'],['fy',project.materials.fy,'MPa'],['Applied Load',r3(ac.eq.app),'kN'],['Total Reaction',r3(ac.eq.rx),'kN'],['Error',r3(ac.eq.errPct),'%'],['Max Uz',r3(ac.sum.minW),'mm']]},
+    {name:'Slab_Summary',headers:['Slab','Section','Area','M11+','M11-','M22+','M22-','VMax','Min Uz'],rows:slabSummary(ac).map(s=>[s.id,s.sec,r3(s.a),r3(s.m1p),r3(s.m1n),r3(s.m2p),r3(s.m2n),r3(s.vm),r3(s.uz)])},
+    {name:'Shell_Forces',headers:['Elem','Slab','X','Y','M11','M22','M12','Mx*','My*','MMax','MMin','V13','V23','VMax'],rows:ac.shells.map(s=>[s.elemId,s.slabId,r3(s.cx),r3(s.cy),r3(s.M11),r3(s.M22),r3(s.M12),r3(woodArmer(s.M11,s.M12)),r3(woodArmer(s.M22,s.M12)),r3(s.MMax),r3(s.MMin),r3(s.V13),r3(s.V23),r3(s.VMax)])},
+    {name:'Beam_Forces',headers:['Beam','Section','Length','M3+','M3-','V2 max','T max'],rows:ac.beams.map(b=>[b.beamId,b.section,r3(b.length),r3(b.maxM3),r3(b.minM3),r3(b.maxV2),r3(b.maxT)])},
+    {name:'Beam_Stations',headers:['Beam','s (m)','M3','V2','T','Uz (mm)'],rows:ac.beams.flatMap(b=>b.stations.map(x=>[b.beamId,r3(x.s),r3(x.M3),r3(x.V2),r3(x.T),r3(x.Uz)]))},
+    {name:'Column_Reactions',headers:['Column','Section','X','Y','Fz','Mx','My'],rows:ac.columns.map(c=>[c.columnId,c.section,r3(c.x),r3(c.y),r3(c.Fz),r3(c.Mx),r3(c.My)])},
+    ...(design?[
+      {name:'Slab_Design',headers:['Slab','h','Type','B1','B2','T1','T2','v','vc','L/d','Allow L/d','Status'],rows:design.slabs.map(s=>[s.id,s.h,s.kind,s.botX.not,s.botY.not,s.topX.not,s.topY.not,r3(s.v),r3(s.vc),r3(s.actualLd),r3(s.allowLd),s.status])},
+      {name:'Beam_Design',headers:['Beam','Section','M3+','Bot','M3-','Top','V2','Links','Status'],rows:design.beams.map(b=>[b.id,b.sec,r3(b.bot.M),b.bot.not,r3(b.top.M),b.top.not,r3(b.vEd),b.linkNot,b.status])},
+      {name:'Column_Check',headers:['Column','Section','N','Ncap','Util%','Bars','Status'],rows:design.columns.map(c=>[c.id,c.sec,r3(c.N),r3(c.nCap),r3(c.util*100),c.not,c.status])},
+    ]:[]),
+  ],`${(project.name||'etabs').replace(/\s+/g,'_')}_${ac.name}.xlsx`);
+  toast('تم تصدير ملف Excel (.xlsx) متعدد الأوراق');
+}
+
+function setVM(m){
+  viewMode=m;document.querySelectorAll('[data-vm]').forEach(b=>b.classList.toggle('p',b.dataset.vm===m));
+  $('pane2d').style.display=m==='3d'?'none':'';$('pane3d').style.display=m==='2d'?'none':'';
+  $('wsGrid').classList.toggle('split',m==='split');
+  setTimeout(()=>{resizeCanvases();redrawAll()},20);
+}
+
+function executeRun(){
+  try{
+    res=runFEM(project,parseFloat($('meshSel').value));
+    activeCase=res.cases['ULS']?'ULS':res.order[0];
+    const refC=res.cases['SLS']||res.cases[activeCase];
+    const maxW=Math.max(Math.abs(refC.sum.minW),0.1);
+    deformScale=Math.max(10,Math.min(500,Math.round(900/maxW)));
+    $('scRange').value=deformScale;$('scLbl').textContent=`تضخيم (${deformScale}×)`;
+    design = runDesignBS8110();
+    syncQuickBtns();
+    renderUI();
+    toast(`اكتمل التحليل في ${res.ms} ms — خطأ الاتزان ${res.cases[activeCase].eq.errPct.toFixed(4)}%`);
+  }catch(e){toast(e.message||'خطأ')}
+}
+
+// Events
+$('btnRun').onclick=executeRun;
+$('btnBench').onclick=()=>{project=buildBenchmark(2,2);
+$('btnDesHdr').onclick=()=>{if(!res)return;design=runDesignBS8110();showDesign=true;setVM('2d');document.querySelector('[data-tab="des"]').click();syncQuickBtns();renderUI();toast('تم تفعيل تصميم BS 8110-97 وطبقة التسليح')};
+$('btnDesBar').onclick=$('btnToggleDes').onclick=()=>{if(!res)return;if(!design)design=runDesignBS8110();showDesign=!showDesign;if(showDesign&&viewMode==='3d')setVM('2d');syncQuickBtns();redrawAll()};
+$('desFaceSel').onchange=e=>{desFace=e.target.value;draw2D()};
+['inBmCov','inColRho','inLtf'].forEach(id=>$(id).onchange=()=>{if(!res)return;design=runDesignBS8110();renderUI()});
+document.querySelectorAll('#desSubTabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#desSubTabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');desSub=b.dataset.ds;renderDesignPanel()});
+$('calcModal').onclick=()=>$('calcModal').classList.remove('open');
+$('clsCalc').onclick=()=>$('calcModal').classList.remove('open');
+$('calcPick').onchange=e=>{if(calcTarget){calcTarget.id=e.target.value;renderCalcModal()}};
+window.addEventListener('keydown',e=>{if(e.key==='F9'&&res&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();$('btnDesHdr').click()}});
+
+syncCfg();fit2D();fit3D();executeRun()};
+$('btnTables').onclick=()=>{if(!res)return;$('tblModal').classList.add('open');renderTblModal()};
+$('tblModal').onclick=closeTbl;$('clsTbl').onclick=closeTbl;
+$('btnXlsx').onclick=$('btnModalXlsx').onclick=doExportXlsx;
+$('btnCsv').onclick=()=>{const{h,rows}=getTblData();exportCsv(h,rows,`${activeCase}_${tblKind}.csv`);toast('تم تصدير CSV')};
+$('tblSearch').oninput=renderTblModal;
+$('tblCaseSel').onchange=e=>{activeCase=e.target.value;renderUI()};
+document.querySelectorAll('#tblTabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tblTabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');tblKind=b.dataset.tk;sortCol=0;sortAsc=true;renderTblModal()});
+$('bmModal').onclick=()=>$('bmModal').classList.remove('open');
+$('clsBm').onclick=()=>$('bmModal').classList.remove('open');
+$('bmPick').onchange=e=>{inspectedBm=e.target.value;renderBeamModal()};
+$('bmCasePick').onchange=e=>{activeCase=e.target.value;renderUI()};
+$('bmRange').oninput=renderBeamModal;
+$('bmCsvBtn').onclick=()=>{const bm=res.cases[activeCase].beams.find(b=>b.beamId===inspectedBm);if(bm)exportCsv(['s (m)','M3','V2','T','Uz (mm)'],bm.stations.map(x=>[r2(x.s),r2(x.M3),r2(x.V2),r2(x.T),r3(x.Uz)]),`${bm.beamId}_${activeCase}.csv`)};
+$('caseSel').onchange=e=>{activeCase=e.target.value;renderUI()};
+document.querySelectorAll('[data-ov]').forEach(b=>b.onclick=()=>selectOverlay(b.dataset.ov));
+document.querySelectorAll('[data-bov]').forEach(b=>b.onclick=()=>{bmOverlay=bmOverlay===b.dataset.bov?'none':b.dataset.bov;if(viewMode==='3d'&&bmOverlay!=='none')setVM('2d');syncQuickBtns();draw2D()});
+$('btnF6').onclick=()=>{selectOverlay('Uz');setVM('3d');toast('الشكل المشوّه ثلاثي الأبعاد (F6 · SLS)')};
+$('btnF8').onclick=()=>{bmOverlay=bmOverlay==='M3'?'V2':'M3';syncQuickBtns();setVM('2d');toast(bmOverlay==='M3'?'عزوم الكمرات M3 (F8)':'قص الكمرات V2 (F8)')};
+$('btnMesh').onclick=()=>{showMesh=!showMesh;$('btnMesh').classList.toggle('p',showMesh);redrawAll()};
+$('btnBmVal').onclick=()=>{showBmVal=!showBmVal;$('btnBmVal').classList.toggle('p',showBmVal);draw2D()};
+$('btnRx').onclick=$('btnRxSide').onclick=()=>{showRx=!showRx;syncQuickBtns();redrawAll()};
+$('btnWire').onclick=()=>{wireShadow=!wireShadow;$('btnWire').classList.toggle('p',wireShadow);draw3D()};
+$('btnExtrude').onclick=()=>{extrude3d=!extrude3d;$('btnExtrude').classList.toggle('p',extrude3d);draw3D()};
+$('scRange').oninput=e=>{deformScale=parseInt(e.target.value,10);$('scLbl').textContent=`تضخيم (${deformScale}×)`;draw3D()};
+$('btnAnim').onclick=()=>{
+  animate3d=!animate3d;$('btnAnim').classList.toggle('p',animate3d);$('btnAnim').textContent=animate3d?'⏸ إيقاف الحركة':'▶ حركة التشوه';
+  cancelAnimationFrame(animRaf);if(!animate3d){animPhase=1;draw3D();return}
+  const t0=performance.now();const tick=now=>{if(!animate3d)return;animPhase=.5-.5*Math.cos((now-t0)/1000*2.6);draw3D();animRaf=requestAnimationFrame(tick)};
+  animRaf=requestAnimationFrame(tick);
+};
+$('cIso').onclick=()=>fit3D(-0.68,0.54);$('cTop').onclick=()=>fit3D(0,1.52);$('cFront').onclick=()=>fit3D(0,0.04);$('cSide').onclick=()=>fit3D(-Math.PI/2,0.04);
+$('z2In').onclick=()=>{v2.s*=1.25;draw2D()};$('z2Out').onclick=()=>{v2.s/=1.25;draw2D()};$('z2Fit').onclick=fit2D;
+$('z3In').onclick=()=>{cam.zoom*=1.25;draw3D()};$('z3Out').onclick=()=>{cam.zoom/=1.25;draw3D()};$('z3Fit').onclick=()=>fit3D();
+$('z2Png').onclick=()=>savePng($('cv2d'),`etabs_2D_${activeCase}.png`);
+$('z3Png').onclick=()=>savePng($('cv3d'),`etabs_3D_${activeCase}.png`);
+document.querySelectorAll('[data-vm]').forEach(b=>b.onclick=()=>setVM(b.dataset.vm));
+document.querySelectorAll('#sidePanel > .tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#sidePanel > .tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');['an','cfg','des','bm'].forEach(k=>$('tab-'+k).style.display=k===b.dataset.tab?'':'none')});
+$('btnApplyCfg').onclick=()=>{project.materials.fcu=parseFloat($('inFcu').value)||30;project.materials.fy=parseFloat($('inFy').value)||460;project.materials.gamma=parseFloat($('inGamma').value)||25;project.materials.nu=parseFloat($('inNu').value)||.2;const t=parseFloat($('inSlabT').value)||200,sdl=parseFloat($('inSdl').value)||0,lv=parseFloat($('inLive').value)||0;project.sections.slabs.forEach(s=>s.t=t);project.elements.slabs.forEach(s=>{s.sdl=sdl;s.live=lv});syncCfg();executeRun()};
+$('btnSave').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'etabs-web-bs8110',v:4,project},null,1)],{type:'application/json'}));a.download=(project.name||'project')+'.json';a.click()};
+$('btnOpen').onclick=()=>$('fileIn').click();
+$('fileIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());project=o.project||o;syncCfg();fit2D();fit3D();executeRun()}catch{alert('ملف JSON غير صالح')}e.target.value=''};
+window.addEventListener('keydown',e=>{
+  if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+  if(e.key==='F5'){e.preventDefault();executeRun()}
+  else if(e.key==='F6'&&res){e.preventDefault();$('btnF6').click()}
+  else if(e.key==='F8'&&res){e.preventDefault();$('btnF8').click()}
+  else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='t'&&res){e.preventDefault();$('btnTables').click()}
+});
+
+// 2D Interactions (Pan, Zoom, Floating Tooltip, Right-Click & Touch Double-Tap Beam)
+const cv2=$('cv2d'), tipEl=$('planTip'); let d2=null, lastTap={t:0,id:''};
+function hitBeam(w){const tol=14/v2.s;for(const bm of project.elements.beams){const[p1,p2]=beamLine(bm);if(segDist(w,p1,p2).d<=tol)return bm.id}return null}
+function updateTip(sx,sy,w){
+  const ac=res?.cases[activeCase];
+  if(!res||!ac){tipEl.style.display='none';return}
+  for(const sh of res.shells){
+    const pts=sh.nodes.map(n=>[res.nodes[n].x,res.nodes[n].y]);
+    if(pointInPoly(w,pts)){
+      const m11=evalQ4(w[0],w[1],pts,sh.nodes,ac.nodalM11),m22=evalQ4(w[0],w[1],pts,sh.nodes,ac.nodalM22),m12=evalQ4(w[0],w[1],pts,sh.nodes,ac.nodalM12);
+      const v13=evalQ4(w[0],w[1],pts,sh.nodes,ac.nodalV13),v23=evalQ4(w[0],w[1],pts,sh.nodes,ac.nodalV23),uz=evalQ4(w[0],w[1],pts,sh.nodes,ac.nodalW);
+      const mxS=woodArmer(m11,m12),myS=woodArmer(m22,m12),vm=Math.hypot(v13,v23);
+      tipEl.innerHTML=`<div class="tip-hd"><b>${sh.slabId}</b><span>(${w[0].toFixed(2)}, ${w[1].toFixed(2)} m) · ${ac.name}</span></div><div>M11: <b>${m11.toFixed(2)}</b> · M22: <b>${m22.toFixed(2)}</b> <small>kN·m/m</small></div><div>Mx*: <b>${mxS.toFixed(2)}</b> · My*: <b>${myS.toFixed(2)}</b> <small>kN·m/m</small></div><div>Vmax: <b>${vm.toFixed(2)}</b> <small>kN/m</small> · Uz: <b>${uz.toFixed(2)}</b> <small>mm</small></div>`;
+      tipEl.style.left=Math.min(Math.max(8,sx+14),Math.max(8,sz2.w-224))+'px';
+      tipEl.style.top=(sy>140?sy-126:Math.min(sy+14,Math.max(8,sz2.h-126)))+'px';
+      tipEl.style.display='block';
+      $('stVal').textContent=`${sh.slabId} · M11=${m11.toFixed(2)} · M22=${m22.toFixed(2)} · Uz=${uz.toFixed(2)} mm`;
+      return;
+    }
+  }
+  tipEl.style.display='none';$('stVal').textContent='';
+}
+cv2.onpointerdown=e=>{cv2.setPointerCapture(e.pointerId);d2={x:e.clientX,y:e.clientY,ox:v2.ox,oy:v2.oy,moved:false}};
+cv2.onpointerup=e=>{
+  if(d2&&!d2.moved&&e.pointerType==='touch'&&res){
+    const b=cv2.getBoundingClientRect(),sx=e.clientX-b.left,sy=e.clientY-b.top,w=s2w(sx,sy),bid=hitBeam(w),now=performance.now();
+    if(bid&&lastTap.id===bid&&now-lastTap.t<420){openBeamModal(bid);lastTap={t:0,id:''}}
+    else{lastTap=bid?{t:now,id:bid}:{t:0,id:''};updateTip(sx,sy,w)}
+  }
+  d2=null;
+};
+cv2.onpointercancel=()=>{d2=null};
+cv2.onpointerleave=()=>{tipEl.style.display='none'};
+cv2.onpointermove=e=>{
+  const b=cv2.getBoundingClientRect(),sx=e.clientX-b.left,sy=e.clientY-b.top;
+  if(d2){if(Math.hypot(e.clientX-d2.x,e.clientY-d2.y)>5)d2.moved=true;if(d2.moved){v2.ox=d2.ox+(e.clientX-d2.x);v2.oy=d2.oy+(e.clientY-d2.y);tipEl.style.display='none';draw2D();return}}
+  const w=s2w(sx,sy);$('stCoord').textContent=`X ${w[0].toFixed(3)} · Y ${w[1].toFixed(3)}`;
+  updateTip(sx,sy,w);
+};
+function hitDesignTarget(w){
+  const tol=14/v2.s;
+  for(const k of project.elements.columns)if(Math.hypot(w[0]-k.x,w[1]-k.y)<=tol)return{kind:'col',id:k.id};
+  const bid=hitBeam(w);if(bid)return{kind:'beam',id:bid};
+  for(const sl of project.elements.slabs)if(pointInPoly(w,sl.pts))return{kind:'slab',id:sl.id};
+  return null;
+}
+cv2.ondblclick=e=>{
+  if(!res)return;const b=cv2.getBoundingClientRect(),w=s2w(e.clientX-b.left,e.clientY-b.top);
+  if(showDesign&&design){const h=hitDesignTarget(w);if(h){openCalcModal(h.kind,h.id);return}}
+  const bid=hitBeam(w);if(bid)openBeamModal(bid);
+};
+cv2.oncontextmenu=e=>{e.preventDefault();if(!res)return;const b=cv2.getBoundingClientRect(),w=s2w(e.clientX-b.left,e.clientY-b.top);if(showDesign&&design){const h=hitDesignTarget(w);if(h){openCalcModal(h.kind,h.id);return}}const bid=hitBeam(w);if(bid)openBeamModal(bid)};
+cv2.addEventListener('wheel',e=>{e.preventDefault();const b=cv2.getBoundingClientRect(),cx=e.clientX-b.left,cy=e.clientY-b.top,f=Math.exp(-e.deltaY*0.0015),ns=Math.max(2,Math.min(400,v2.s*f));v2={s:ns,ox:cx-(cx-v2.ox)*(ns/v2.s),oy:cy-(cy-v2.oy)*(ns/v2.s)};draw2D()},{passive:false});
+
+// 3D Interactions
+const cv3=$('cv3d');let d3=null,ptrs3=new Map(),pinch3=null;
+cv3.onpointerdown=e=>{cv3.setPointerCapture(e.pointerId);ptrs3.set(e.pointerId,[e.clientX,e.clientY]);if(ptrs3.size===2){const[a,b]=[...ptrs3.values()];pinch3={d:Math.hypot(a[0]-b[0],a[1]-b[1]),z:cam.zoom};d3=null;return}d3={x:e.clientX,y:e.clientY,pan:e.button===2||e.shiftKey,cam:{...cam}}};
+cv3.onpointermove=e=>{if(!ptrs3.has(e.pointerId))return;ptrs3.set(e.pointerId,[e.clientX,e.clientY]);if(pinch3&&ptrs3.size>=2){const[a,b]=[...ptrs3.values()];cam.zoom=Math.max(3,Math.min(260,pinch3.z*Math.hypot(a[0]-b[0],a[1]-b[1])/Math.max(pinch3.d,1)));draw3D();return}if(!d3)return;const dx=e.clientX-d3.x,dy=e.clientY-d3.y;if(d3.pan){cam.panX=d3.cam.panX+dx;cam.panY=d3.cam.panY+dy}else{cam.az=d3.cam.az-dx*0.0085;cam.el=Math.max(-1.45,Math.min(1.52,d3.cam.el+dy*0.0085))}draw3D()};
+cv3.onpointerup=cv3.onpointercancel=e=>{ptrs3.delete(e.pointerId);if(ptrs3.size<2)pinch3=null;if(!ptrs3.size)d3=null};
+cv3.oncontextmenu=e=>e.preventDefault();
+cv3.addEventListener('wheel',e=>{e.preventDefault();cam.zoom=Math.max(3,Math.min(260,cam.zoom*Math.exp(-e.deltaY*0.0016)));draw3D()},{passive:false});
+
+function resizeCanvases(){
+  const dpr=window.devicePixelRatio||1;
+  const w2=$('wrap2d');if(w2.clientWidth>20){const w=w2.clientWidth,h=w2.clientHeight;cv2.width=Math.round(w*dpr);cv2.height=Math.round(h*dpr);cv2.style.width=w+'px';cv2.style.height=h+'px';sz2={w,h,dpr}}
+  const w3=$('wrap3d');if(w3.clientWidth>20){const w=w3.clientWidth,h=w3.clientHeight;cv3.width=Math.round(w*dpr);cv3.height=Math.round(h*dpr);cv3.style.width=w+'px';cv3.style.height=h+'px';sz3={w,h,dpr}}
+}
+new ResizeObserver(()=>{resizeCanvases();fit2D();fit3D()}).observe($('wsGrid'));
+
+syncCfg();
+setTimeout(()=>{resizeCanvases();fit2D();fit3D();executeRun()},80);
+</script>
+</body>
+</html>

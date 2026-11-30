@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>ETABS Web — BS 8110 · المرحلة 3 (FEM Standalone)</title>
+<style>
+:root{--bg:#eef0f2;--pn:#fff;--ink:#17202a;--mut:#667085;--ln:#d5dae1;--ac:#0b6e72;--hd:#16303a;--bad:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1418;--pn:#192027;--ink:#e5eaef;--mut:#8f9cab;--ln:#2c3641;--ac:#4cc3c6;--hd:#0b1115;--bad:#ff8a80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Segoe UI",Tahoma,system-ui,sans-serif}
+header{position:sticky;top:0;z-index:9;display:flex;gap:6px;align-items:center;padding:8px 10px;background:var(--hd);color:#e8f1f2;overflow-x:auto;white-space:nowrap}
+header button{background:transparent;border:1px solid #ffffff35;color:inherit;padding:6px 10px;border-radius:6px;cursor:pointer;font-size:13px}
+header button:disabled{opacity:.4;cursor:not-allowed}
+header .run{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
+main{display:grid;gap:10px;padding:10px;max-width:1600px;margin:auto;grid-template-columns:1fr}
+@media(min-width:920px){main{grid-template-columns:340px 1fr}}
+.pn{background:var(--pn);border:1px solid var(--ln);border-radius:8px;padding:10px;min-width:0}
+.bar{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-bottom:6px}
+.btn{border:1px solid var(--ln);background:var(--bg);color:inherit;border-radius:6px;padding:5px 10px;cursor:pointer;font-size:13px}
+.btn.p{background:var(--ac);border-color:var(--ac);color:#fff}
+.btn.sm{padding:3px 8px;font-size:12px}
+input,select{background:var(--bg);color:inherit;border:1px solid var(--ln);border-radius:6px;padding:5px 8px;font-size:13px}
+.f{display:grid;grid-template-columns:130px 1fr;gap:8px;align-items:center;margin-bottom:6px}
+.f input,.f select{width:100%;min-width:0}
+.kv{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px dashed var(--ln);font-size:13px}
+.kv span:first-child{color:var(--mut)}
+h3{margin:10px 0 6px;font-size:14px}
+.mut{color:var(--mut);font-size:12.5px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}
+.tabs button{border:1px solid var(--ln);background:var(--bg);color:inherit;border-radius:6px;padding:5px 9px;cursor:pointer;font-size:12.5px}
+.tabs .on{background:var(--ac);border-color:var(--ac);color:#fff}
+.cv-wrap{position:relative;height:58vh;min-height:360px;border:1px solid var(--ln);border-radius:8px;overflow:hidden;direction:ltr}
+@media(min-width:920px){.cv-wrap{height:calc(100vh - 180px);min-height:500px}}
+.zoom{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:4px}
+.zoom .btn{width:34px;height:34px;padding:0;font-size:17px;background:var(--pn)}
+.status{display:flex;flex-wrap:wrap;gap:6px 14px;padding:6px 2px 0;font-size:12px}
+.coord{direction:ltr;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:4px 3px;text-align:start;border-bottom:1px solid var(--ln)}
+th{color:var(--mut);font-weight:500}
+.tbl-scroll{max-height:220px;overflow:auto;border:1px solid var(--ln);border-radius:6px;padding:0 4px}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--hd);color:#e8f1f2;padding:8px 16px;border-radius:20px;z-index:30;font-size:13px;box-shadow:0 2px 10px #0006;display:none}
+</style>
+</head>
+<body>
+<header>
+  <b>ETABS Web · BS 8110 (المرحلة 3)</b>
+  <button id="btnBench">تحميل المعياري 16.9×19m</button>
+  <button id="btnOpen">فتح JSON</button>
+  <button id="btnSave">حفظ JSON</button>
+  <button id="btnRun" class="run">▶ Run Analysis (F5)</button>
+  <button id="btnUnlock" style="display:none">🔓 فك القفل</button>
+  <input id="fileIn" type="file" accept=".json" hidden />
+</header>
+<main>
+  <aside class="pn" id="sidePanel">
+    <div class="tabs">
+      <button class="on" data-tab="an">التحليل والنتائج</button>
+      <button data-tab="cfg">المواد والقطاعات</button>
+      <button data-tab="tbl">الجداول</button>
+    </div>
+    <div id="tab-an">
+      <h3>إعدادات التحليل (FEM)</h3>
+      <div class="f"><label>مقاس الشبكة (m)</label>
+        <select id="meshSel">
+          <option value="0.5" selected>0.50 m (قياسي)</option>
+          <option value="0.75">0.75 m (سريع)</option>
+          <option value="1.0">1.00 m (مبدئي)</option>
+          <option value="0.35">0.35 m (دقة عالية)</option>
+        </select>
+      </div>
+      <div class="f"><label>حالة التحميل</label><select id="caseSel"></select></div>
+      <div class="f"><label>الخريطة اللونية</label>
+        <select id="ovSel">
+          <option value="M11">M11 — عزم X (kN·m/m)</option>
+          <option value="M22">M22 — عزم Y (kN·m/m)</option>
+          <option value="VMax">VMax — قص البلاطة (kN/m)</option>
+          <option value="Uz">Uz — الترخيم (mm)</option>
+          <option value="none">بدون تلوين</option>
+        </select>
+      </div>
+      <div id="anSummary"><p class="mut">اضغط <b>▶ Run Analysis</b> لحل المشروع المعياري أو أي ملف JSON من المرحلة 2.</p></div>
+    </div>
+    <div id="tab-cfg" style="display:none">
+      <h3>المواد (BS 8110)</h3>
+      <div class="f"><label>fcu (MPa)</label><input id="inFcu" type="number" step="1" /></div>
+      <div class="f"><label>fy (MPa)</label><input id="inFy" type="number" step="10" /></div>
+      <div class="f"><label>γ (kN/m³)</label><input id="inGamma" type="number" step="0.5" /></div>
+      <div class="f"><label>ν (بواسون)</label><input id="inNu" type="number" step="0.05" /></div>
+      <div class="kv"><span>معامل المرونة Ec</span><b id="outEc">26.0 GPa</b></div>
+      <h3>تعديل سريع لأحمال وسمك البلاطات</h3>
+      <div class="f"><label>سمك البلاطة (mm)</label><input id="inSlabT" type="number" step="10" /></div>
+      <div class="f"><label>SDL (kN/m²)</label><input id="inSdl" type="number" step="0.5" /></div>
+      <div class="f"><label>Live (kN/m²)</label><input id="inLive" type="number" step="0.5" /></div>
+      <button id="btnApplyCfg" class="btn p" style="width:100%;margin-top:6px">تطبيق التعديلات</button>
+    </div>
+    <div id="tab-tbl" style="display:none">
+      <div class="tabs" id="subTabs">
+        <button class="on" data-st="cols">ردود الأفعال</button>
+        <button data-st="beams">الكمرات</button>
+        <button data-st="slabs">البلاطات</button>
+      </div>
+      <div id="tblBox" class="tbl-scroll"><p class="mut" style="padding:8px">شغّل التحليل أولاً لعرض الجداول.</p></div>
+    </div>
+  </aside>
+  <section class="pn">
+    <div class="bar">
+      <span id="hdrMeta" class="mut"></span>
+      <span style="margin-inline-start:auto;display:flex;gap:4px">
+        <button id="btnMesh" class="btn sm p">Mesh</button>
+        <button id="btnFit" class="btn sm">ملاءمة ⤢</button>
+      </span>
+    </div>
+    <div class="cv-wrap" id="cvWrap">
+      <canvas id="cv" style="display:block;touch-action:none"></canvas>
+      <div class="zoom">
+        <button class="btn" id="zIn">+</button>
+        <button class="btn" id="zOut">−</button>
+        <button class="btn" id="zFit">⤢</button>
+      </div>
+    </div>
+    <div class="status">
+      <span class="coord" id="stCoord">X 0.000 · Y 0.000</span>
+      <span id="stVal" style="font-weight:600;color:var(--ac)"></span>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+// ═══════════════════════════════════════════════════════════════
+// Pure JS Phase 3 FEM Engine (MITC4 + DKT + Beam + RCM + Skyline)
+// ═══════════════════════════════════════════════════════════════
+const r3 = n => Math.round(n * 1000) / 1000;
+const r2 = n => Math.round(n * 100) / 100;
+const ecGPa = fcu => 20 + 0.2 * fcu;
+const same = (a, b, e = 1e-6) => Math.abs(a[0] - b[0]) < e && Math.abs(a[1] - b[1]) < e;
+function signedArea(p){let a=0;for(let i=0;i<p.length;i++){const q=p[i],r=p[(i+1)%p.length];a+=q[0]*r[1]-r[0]*q[1]}return a/2}
+const polyArea = p => Math.abs(signedArea(p));
+const ccw = p => signedArea(p) < 0 ? [...p].reverse() : p;
+function pointInPoly(pt, poly){let inside=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const[xi,yi]=poly[i],[xj,yj]=poly[j];if((yi>pt[1])!==(yj>pt[1])&&pt[0]<((xj-xi)*(pt[1]-yi))/(yj-yi)+xi)inside=!inside}return inside}
+function segDist(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],L2=dx*dx+dy*dy;const t=L2<1e-12?0:Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L2));const q=[a[0]+t*dx,a[1]+t*dy];return{d:Math.hypot(p[0]-q[0],p[1]-q[1]),q,t}}
+function isConvex(p){const s=Math.sign(signedArea(p));for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length],c=p[(i+2)%p.length];if(((b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0]))*s<-1e-9)return false}return true}
+function clipConvex(subject, clipPoly){const cp=ccw(clipPoly);let out=subject;for(let i=0;i<cp.length&&out.length;i++){const a=cp[i],b=cp[(i+1)%cp.length],side=p=>(b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]);const inp=out;out=[];for(let j=0;j<inp.length;j++){const p=inp[j],q=inp[(j+1)%inp.length],sp=side(p),sq=side(q);if(sp>=0)out.push(p);if((sp>=0)!==(sq>=0)){const t=sp/(sp-sq);out.push([p[0]+t*(q[0]-p[0]),p[1]+t*(q[1]-p[1])])}}}return out}
+function beamLine(b){const dx=b.p2[0]-b.p1[0],dy=b.p2[1]-b.p1[1],L=Math.hypot(dx,dy)||1,nx=(-dy/L)*(b.offset||0),ny=(dx/L)*(b.offset||0);return[[b.p1[0]+nx,b.p1[1]+ny],[b.p2[0]+nx,b.p2[1]+ny]]}
+const rectPoly = (a, b) => {const x0=Math.min(a[0],b[0]),x1=Math.max(a[0],b[0]),y0=Math.min(a[1],b[1]),y1=Math.max(a[1],b[1]);return[[x0,y0],[x1,y0],[x1,y1],[x0,y1]]};
+
+function buildBenchmark(sdl = 2, live = 2){
+  const X=[0,4,7.2,12.4,16.9], Y=[0,1.5,6,10,13,17.5,19];
+  const R=[[X[0],X[1],0,6],[X[1],X[2],0,6],[X[2],X[3],0,6],[X[3],X[4],0,6],[X[0],X[1],6,10],[X[1],X[2],6,10],[X[2],X[3],6,10],[X[3],X[4],6,10],[X[0],X[1],10,13],[X[1],X[2],10,13],[X[2],X[3],10,13],[X[3],X[4],10,13],[X[0],X[2],13,17.5],[X[2],X[4],13,17.5],[X[0],X[2],17.5,19],[X[2],X[4],17.5,19]];
+  const slabs = R.map(([x0,x1,y0,y1],i)=>({id:'S'+(i+1),pts:rectPoly([x0,y0],[x1,y1]),section:'S200',sdl,live}));
+  const openings = [[[4.4,6.5],[6.8,9.5]],[[2.9,11],[3.9,12]],[[11.3,11],[12.3,12]]].map((r,i)=>({id:'O'+(i+1),pts:rectPoly(r[0],r[1])}));
+  const sup=slabs.slice(0,14),verts=slabs.flatMap(s=>s.pts),seen=new Set(),segs=[];
+  for(const s of sup)for(let i=0;i<4;i++){
+    const a=s.pts[i],b=s.pts[(i+1)%4];
+    const cuts=verts.filter(v=>!same(v,a)&&!same(v,b)&&segDist(v,a,b).d<1e-6).concat([a,b]);
+    cuts.sort((u,v)=>Math.hypot(u[0]-a[0],u[1]-a[1])-Math.hypot(v[0]-a[0],v[1]-a[1]));
+    for(let k=0;k<cuts.length-1;k++){const p=cuts[k],q=cuts[k+1],key=[p,q].map(t=>t.map(r3).join(',')).sort().join('|');if(!seen.has(key)){seen.add(key);segs.push([p,q])}}
+  }
+  const beams=segs.map(([p,q],i)=>({id:'B'+(i+1),p1:p,p2:q,offset:0,section:'B300x600',lineLoad:0}));
+  const nm=new Map();segs.forEach(s=>s.forEach(p=>nm.set(p.map(r3).join(','),p)));
+  const columns=[...nm.values()].sort((a,b)=>a[1]-b[1]||a[0]-b[0]).map((p,i)=>({id:'C'+(i+1),x:p[0],y:p[1],section:'C300x600'}));
+  return {
+    name:'مشروع معياري 16.9 × 19 m',
+    grid:{mode:'ordinates',x:[['A',0],['B',4],['C',7.2],['D',12.4],['E',16.9]].map(([name,v])=>({name,v})),y:[['7',0],['6',1.5],['5',6],['4',10],['3',13],['2',17.5],['1',19]].map(([name,v])=>({name,v}))},
+    materials:{fcu:30,fy:460,gamma:25,nu:0.2},
+    sections:{slabs:[{name:'S200',type:'Shell-Thin',t:200,cover:25}],beams:[{name:'B300x600',b:300,h:600}],columns:[{name:'C300x600',b:300,h:600,height:3000,support:'Fixed'}]},
+    patterns:[{name:'Dead',type:'Dead',selfWeight:1},{name:'SuperDead',type:'SuperDead',selfWeight:0},{name:'Live',type:'Live',selfWeight:0}],
+    combos:[{name:'ULS',factors:{Dead:1.4,SuperDead:1.4,Live:1.6}},{name:'SLS',factors:{Dead:1,SuperDead:1,Live:1}}],
+    elements:{columns,beams,slabs,openings}
+  };
+}
+
+// Elements
+const GP2=[-1/Math.sqrt(3),1/Math.sqrt(3)];
+function rectTorsionJ(b,h){const a=Math.min(b,h),c=Math.max(b,h),r=a/c;return((1/3)-0.21*r*(1-r**4/12))*a*a*a*c}
+function colRotK(E,b,h,H,sup){const f=sup==='Fixed'?4:3;return{kx:f*E*(b*h**3/12)/H,ky:f*E*(h*b**3/12)/H}}
+function q4Shape(xi,eta){return{N:[.25*(1-xi)*(1-eta),.25*(1+xi)*(1-eta),.25*(1+xi)*(1+eta),.25*(1-xi)*(1+eta)],dxi:[-.25*(1-eta),.25*(1-eta),.25*(1+eta),-.25*(1+eta)],deta:[-.25*(1-xi),-.25*(1+xi),.25*(1+xi),.25*(1-xi)]}}
+function q4Jac(co,dxi,deta){let j00=0,j01=0,j10=0,j11=0;for(let i=0;i<4;i++){j00+=dxi[i]*co[i][0];j01+=dxi[i]*co[i][1];j10+=deta[i]*co[i][0];j11+=deta[i]*co[i][1]}const det=j00*j11-j01*j10;return{j00,j01,j10,j11,det,inv00:j11/det,inv01:-j01/det,inv10:-j10/det,inv11:j00/det}}
+function mitc4Cov(co,xi,eta,comp){const{N,dxi,deta}=q4Shape(xi,eta),J=q4Jac(co,dxi,deta),row=new Float64Array(12);for(let i=0;i<4;i++){if(comp===0){row[3*i]=dxi[i];row[3*i+1]=-J.j01*N[i];row[3*i+2]=J.j00*N[i]}else{row[3*i]=deta[i];row[3*i+1]=-J.j11*N[i];row[3*i+2]=J.j10*N[i]}}return row}
+function mitc4KL(co,E,nu,t){
+  const D0=E*t**3/(12*(1-nu*nu)),d11=D0,d12=D0*nu,d33=D0*.5*(1-nu),Ds=(5/6)*(E/(2*(1+nu)))*t;
+  const gA=mitc4Cov(co,0,-1,0),gC=mitc4Cov(co,0,1,0),gD=mitc4Cov(co,-1,0,1),gB=mitc4Cov(co,1,0,1);
+  const Ke=new Float64Array(144),Fe=new Float64Array(12),Bb0=new Float64Array(12),Bb1=new Float64Array(12),Bb2=new Float64Array(12),Bs0=new Float64Array(12),Bs1=new Float64Array(12);
+  for(const xi of GP2)for(const eta of GP2){
+    const{N,dxi,deta}=q4Shape(xi,eta),J=q4Jac(co,dxi,deta);Bb0.fill(0);Bb1.fill(0);Bb2.fill(0);
+    for(let i=0;i<4;i++){const dx=J.inv00*dxi[i]+J.inv01*deta[i],dy=J.inv10*dxi[i]+J.inv11*deta[i];Bb0[3*i+2]=dx;Bb1[3*i+1]=-dy;Bb2[3*i+1]=-dx;Bb2[3*i+2]=dy;Fe[3*i]+=N[i]*J.det}
+    const wA=.5*(1-eta),wC=.5*(1+eta),wD=.5*(1-xi),wB=.5*(1+xi);
+    for(let k=0;k<12;k++){const bx=wA*gA[k]+wC*gC[k],be=wD*gD[k]+wB*gB[k];Bs0[k]=J.inv00*bx+J.inv01*be;Bs1[k]=J.inv10*bx+J.inv11*be}
+    for(let a=0;a<12;a++){const db0=d11*Bb0[a]+d12*Bb1[a],db1=d12*Bb0[a]+d11*Bb1[a],db2=d33*Bb2[a],sa0=Ds*Bs0[a],sa1=Ds*Bs1[a];for(let b=a;b<12;b++){const v=(db0*Bb0[b]+db1*Bb1[b]+db2*Bb2[b]+sa0*Bs0[b]+sa1*Bs1[b])*J.det;Ke[a*12+b]+=v;if(b!==a)Ke[b*12+a]+=v}}
+  }
+  return{Ke,Fe};
+}
+function mitc4Forces(co,E,nu,t,ue){
+  const D0=E*t**3/(12*(1-nu*nu)),Ds=(5/6)*(E/(2*(1+nu)))*t,{dxi,deta}=q4Shape(0,0),J=q4Jac(co,dxi,deta);
+  let kxx=0,kyy=0,kxy=0;
+  for(let i=0;i<4;i++){const dx=J.inv00*dxi[i]+J.inv01*deta[i],dy=J.inv10*dxi[i]+J.inv11*deta[i];kxx+=dx*ue[3*i+2];kyy+=-dy*ue[3*i+1];kxy+=dy*ue[3*i+2]-dx*ue[3*i+1]}
+  const gA=mitc4Cov(co,0,-1,0),gC=mitc4Cov(co,0,1,0),gD=mitc4Cov(co,-1,0,1),gB=mitc4Cov(co,1,0,1);
+  let gx=0,ge=0;for(let k=0;k<12;k++){gx+=.5*(gA[k]+gC[k])*ue[k];ge+=.5*(gD[k]+gB[k])*ue[k]}
+  return{M11:-D0*(kxx+nu*kyy),M22:-D0*(nu*kxx+kyy),M12:-D0*.5*(1-nu)*kxy,V13:Ds*(J.inv00*gx+J.inv01*ge),V23:Ds*(J.inv10*gx+J.inv11*ge)};
+}
+function beamKL(p1,p2,E,nu,b,h){
+  const dx=p2[0]-p1[0],dy=p2[1]-p1[1],L=Math.hypot(dx,dy),c=dx/L,s=dy/L,EI=E*(b*h**3/12),GJ=(E/(2*(1+nu)))*rectTorsionJ(b,h),L2=L*L,L3=L2*L;
+  const Kloc=new Float64Array(36),set=(i,j,v)=>{Kloc[i*6+j]=v;Kloc[j*6+i]=v};
+  const k11=12*EI/L3,k12=-6*EI/L2,k22=4*EI/L,k24=2*EI/L,kt=GJ/L;
+  set(0,0,k11);set(0,2,k12);set(0,3,-k11);set(0,5,k12);set(2,2,k22);set(2,3,-k12);set(2,5,k24);set(3,3,k11);set(3,5,-k12);set(5,5,k22);set(1,1,kt);set(1,4,-kt);set(4,4,kt);
+  const Floc=new Float64Array([L/2,0,-L2/12,L/2,0,L2/12]),T=new Float64Array(36);
+  T[0]=1;T[7]=c;T[8]=s;T[13]=-s;T[14]=c;T[21]=1;T[28]=c;T[29]=s;T[34]=-s;T[35]=c;
+  const tmp=new Float64Array(36),Ke=new Float64Array(36),Fe=new Float64Array(6);
+  for(let i=0;i<6;i++)for(let j=0;j<6;j++){let sm=0;for(let k=0;k<6;k++)sm+=Kloc[i*6+k]*T[k*6+j];tmp[i*6+j]=sm}
+  for(let i=0;i<6;i++)for(let j=0;j<6;j++){let sm=0;for(let k=0;k<6;k++)sm+=T[k*6+i]*tmp[k*6+j];Ke[i*6+j]=sm}
+  for(let i=0;i<6;i++){let sm=0;for(let k=0;k<6;k++)sm+=T[k*6+i]*Floc[k];Fe[i]=sm}
+  return{Ke,Fe,Kloc,Floc,c,s,L};
+}
+function rcmOrder(n,adj){
+  const vis=new Uint8Array(n),deg=Int32Array.from(adj,a=>a.length),ord=new Int32Array(n);let op=0;
+  const byDeg=Array.from({length:n},(_,i)=>i).sort((a,b)=>deg[a]-deg[b]);
+  for(const st of byDeg){if(vis[st])continue;const seen=new Uint8Array(n);let lvl=[st],last=lvl;seen[st]=1;while(lvl.length){last=lvl;const nx=[];for(const u of lvl)for(const v of adj[u])if(!seen[v]&&!vis[v]){seen[v]=1;nx.push(v)}lvl=nx}let rt=last[0];for(const u of last)if(deg[u]<deg[rt])rt=u;const comp=[],q=[rt];vis[rt]=1;for(let h=0;h<q.length;h++){const u=q[h];comp.push(u);const nb=adj[u].filter(v=>!vis[v]).sort((a,b)=>deg[a]-deg[b]);for(const v of nb){vis[v]=1;q.push(v)}}for(let i=comp.length-1;i>=0;i--)ord[op++]=comp[i]}
+  return ord;
+}
+class Skyline{
+  constructor(n,h){this.n=n;this.d=new Int32Array(n+1);let mh=0;for(let j=0;j<n;j++){if(h[j]>mh)mh=h[j];this.d[j+1]=this.d[j]+h[j]+1}this.maxH=mh;this.A=new Float64Array(this.d[n])}
+  add(i,j,v){if(!v)return;if(i>j){const t=i;i=j;j=t}this.A[this.d[j+1]-1-(j-i)]+=v}
+  factor(){
+    const{n,A,d}=this;let md=0;for(let j=0;j<n;j++){const v=A[d[j+1]-1];if(v>md)md=v}const tol=Math.max(md*1e-13,1e-18);
+    for(let j=0;j<n;j++){
+      const dj=d[j+1]-1,hj=dj-d[j],topJ=j-hj;
+      for(let i=topJ;i<j;i++){const di=d[i+1]-1,hi=di-d[i],ks=Math.max(i-hi,topJ);if(ks<i){let pI=di-(i-ks),pJ=dj-(j-ks),sm=0;while(pI<di)sm+=A[pI++]*A[pJ++];A[dj-(j-i)]-=sm}}
+      let dv=A[dj];for(let i=topJ;i<j;i++){const p=dj-(j-i),u=A[p],l=u/A[d[i+1]-1];A[p]=l;dv-=l*u}
+      if(!Number.isFinite(dv)||dv<=tol)throw new Error('المصفوفة غير مستقرة عند الدرجة '+j);
+      A[dj]=dv;
+    }
+  }
+  solve(rhs){
+    const{n,A,d}=this,x=new Float64Array(rhs);
+    for(let j=0;j<n;j++){const dj=d[j+1]-1,hj=dj-d[j];let sm=x[j],p=dj-hj;for(let i=j-hj;i<j;i++)sm-=A[p++]*x[i];x[j]=sm}
+    for(let j=0;j<n;j++)x[j]/=A[d[j+1]-1];
+    for(let j=n-1;j>=0;j--){const xj=x[j];if(!xj)continue;const dj=d[j+1]-1,hj=dj-d[j];let p=dj-hj;for(let i=j-hj;i<j;i++)x[i]-=A[p++]*xj}
+    return x;
+  }
+}
+
+function runFEM(project, meshSize){
+  const t0=performance.now();
+  const {slabs,beams,columns,openings}=project.elements;
+  if(!columns.length)throw new Error('لا توجد أعمدة لإسناد النموذج');
+  const uq=vals=>{const s=[...vals].sort((a,b)=>a-b),o=[];for(const v of s)if(!o.length||v-o[o.length-1]>1e-3)o.push(r3(v));return o};
+  const ref=(br,hm)=>{const o=[];for(let i=0;i<br.length-1;i++){const a=br[i],b=br[i+1],sp=b-a,n=Math.max(1,Math.ceil(sp/hm-1e-6));for(let k=0;k<n;k++)o.push(r3(a+sp*k/n))}if(br.length)o.push(r3(br[br.length-1]));return uq(o)};
+  const rx=project.grid.x.map(a=>a.v),ry=project.grid.y.map(a=>a.v);
+  for(const s of slabs)for(const[x,y]of s.pts){rx.push(x);ry.push(y)}
+  for(const o of openings)for(const[x,y]of o.pts){rx.push(x);ry.push(y)}
+  for(const c of columns){rx.push(c.x);ry.push(c.y)}
+  const blines=beams.map(b=>({b,line:beamLine(b)}));
+  for(const{line:[p1,p2]}of blines){rx.push(p1[0],p2[0]);ry.push(p1[1],p2[1])}
+  const xs=ref(uq(rx),meshSize),ys=ref(uq(ry),meshSize);
+  const nodes=[],nmap=new Map();
+  const getN=(x,y)=>{const a=r3(x),b=r3(y),k=a.toFixed(3)+','+b.toFixed(3);let id=nmap.get(k);if(id===undefined){id=nodes.length;nodes.push({id,x:a,y:b});nmap.set(k,id)}return id};
+  const sMap=new Map(project.sections.slabs.map(s=>[s.name,s])),bMap=new Map(project.sections.beams.map(b=>[b.name,b])),cMap=new Map(project.sections.columns.map(c=>[c.name,c]));
+  const inOp=pt=>openings.some(o=>pointInPoly(pt,o.pts));
+  const shells=[],used=new Set();
+  for(const sl of slabs){
+    const sec=sMap.get(sl.section)||project.sections.slabs[0],tM=sec.t/1000,poly=ccw(sl.pts);
+    for(let j=0;j<ys.length-1;j++)for(let i=0;i<xs.length-1;i++){
+      const ck=i+','+j;if(used.has(ck))continue;
+      const x0=xs[i],x1=xs[i+1],y0=ys[j],y1=ys[j+1],cx=.5*(x0+x1),cy=.5*(y0+y1);
+      if(!pointInPoly([cx,cy],poly)||inOp([cx,cy]))continue;
+      used.add(ck);
+      shells.push({id:shells.length,slabId:sl.id,nodes:[getN(x0,y0),getN(x1,y0),getN(x1,y1),getN(x0,y1)],area:(x1-x0)*(y1-y0),cx,cy,t:tM,sdl:sl.sdl,live:sl.live});
+    }
+  }
+  const bSegs=[];
+  for(const{b,line:[p1,p2]}of blines){
+    const sec=bMap.get(b.section)||project.sections.beams[0],totL=Math.hypot(p2[0]-p1[0],p2[1]-p1[1]);if(totL<1e-4)continue;
+    getN(p1[0],p1[1]);getN(p2[0],p2[1]);
+    const hits=[];for(const nd of nodes){const sd=segDist([nd.x,nd.y],p1,p2);if(sd.d<=2e-3)hits.push({t:sd.t,id:nd.id})}
+    hits.sort((a,z)=>a.t-z.t);const ch=[];for(const h of hits){const sp=h.t*totL;if(!ch.length||sp-ch[ch.length-1].s>1e-4)ch.push({s:sp,id:h.id})}
+    for(let k=0;k<ch.length-1;k++){const a=ch[k],z=ch[k+1],L=z.s-a.s;if(L>1e-4)bSegs.push({id:bSegs.length,beamId:b.id,section:b.section,n1:a.id,n2:z.id,s0:a.s,L,b:sec.b/1000,h:sec.h/1000,lineLoad:b.lineLoad||0})}
+  }
+  const cols=columns.map(c=>{const sec=cMap.get(c.section)||project.sections.columns[0];return{columnId:c.id,section:c.section,node:getN(c.x,c.y),b:sec.b/1000,h:sec.h/1000,height:sec.height/1000,support:sec.support}});
+  const nn=nodes.length,ndof=3*nn,E=ecGPa(project.materials.fcu)*1e6,nu=project.materials.nu,gam=project.materials.gamma;
+  const adj=Array.from({length:nn},()=>new Set());
+  for(const sh of shells)for(let i=0;i<4;i++)for(let j=i+1;j<4;j++){adj[sh.nodes[i]].add(sh.nodes[j]);adj[sh.nodes[j]].add(sh.nodes[i])}
+  for(const bm of bSegs){adj[bm.n1].add(bm.n2);adj[bm.n2].add(bm.n1)}
+  const ord=rcmOrder(nn,adj.map(s=>[...s])),fixW=new Uint8Array(nn);for(const c of cols)fixW[c.node]=1;
+  const dmap=new Int32Array(ndof).fill(-1);let free=0;
+  for(let k=0;k<nn;k++){const nd=ord[k];if(!fixW[nd])dmap[3*nd]=free++;dmap[3*nd+1]=free++;dmap[3*nd+2]=free++}
+  const ch=new Int32Array(free),reg=ds=>{let mn=free,eqs=[];for(const d of ds){const e=dmap[d];if(e>=0){eqs.push(e);if(e<mn)mn=e}}for(const e of eqs){const h=e-mn;if(h>ch[e])ch[e]=h}};
+  for(const sh of shells)reg(sh.nodes.flatMap(n=>[3*n,3*n+1,3*n+2]));
+  for(const bm of bSegs)reg([3*bm.n1,3*bm.n1+1,3*bm.n1+2,3*bm.n2,3*bm.n2+1,3*bm.n2+2]);
+  const sky=new Skyline(free,ch),cIdx=new Map(),cNds=[];
+  for(const c of cols)if(!cIdx.has(c.node)){cIdx.set(c.node,cNds.length);cNds.push(c.node)}
+  const rMaps=cNds.map(()=>new Map());
+  const addK=(d1,d2,v)=>{const e1=dmap[d1],e2=dmap[d2];if(e1>=0&&e2>=0){if(e1<=e2)sky.add(e1,e2,v)}else if(e1<0&&e2>=0){const ci=cIdx.get(Math.floor(d1/3));if(ci!==undefined)rMaps[ci].set(d2,(rMaps[ci].get(d2)||0)+v)}};
+  const FFull={},appTot={};for(const p of project.patterns){FFull[p.name]=new Float64Array(ndof);appTot[p.name]=0}
+  const shCo=[];
+  for(const sh of shells){
+    const co=sh.nodes.map(id=>[nodes[id].x,nodes[id].y]);shCo.push(co);
+    const{Ke,Fe}=mitc4KL(co,E,nu,sh.t),ds=sh.nodes.flatMap(n=>[3*n,3*n+1,3*n+2]);
+    for(let a=0;a<12;a++)for(let b=0;b<12;b++)addK(ds[a],ds[b],Ke[a*12+b]);
+    for(const p of project.patterns){let q=0;if(p.selfWeight)q+=p.selfWeight*gam*sh.t;if(p.type==='SuperDead')q+=sh.sdl;if(p.type==='Live')q+=sh.live;if(!q)continue;const f=FFull[p.name];for(let a=0;a<12;a++)f[ds[a]]+=-q*Fe[a];appTot[p.name]+=q*sh.area}
+  }
+  const bmM=[];
+  for(const bm of bSegs){
+    const m=beamKL([nodes[bm.n1].x,nodes[bm.n1].y],[nodes[bm.n2].x,nodes[bm.n2].y],E,nu,bm.b,bm.h);bmM.push(m);
+    const ds=[3*bm.n1,3*bm.n1+1,3*bm.n1+2,3*bm.n2,3*bm.n2+1,3*bm.n2+2];
+    for(let a=0;a<6;a++)for(let b=0;b<6;b++)addK(ds[a],ds[b],m.Ke[a*6+b]);
+    for(const p of project.patterns){let w=0;if(p.selfWeight)w+=p.selfWeight*gam*bm.b*bm.h;if(p.type==='SuperDead')w+=bm.lineLoad;if(!w)continue;const f=FFull[p.name];for(let a=0;a<6;a++)f[ds[a]]+=-w*m.Fe[a];appTot[p.name]+=w*bm.L}
+  }
+  const cSpr=cols.map(c=>{const k=colRotK(E,c.b,c.h,c.height,c.support);sky.add(dmap[3*c.node+1],dmap[3*c.node+1],k.kx);sky.add(dmap[3*c.node+2],dmap[3*c.node+2],k.ky);return k});
+  sky.factor();
+  const uPat={};
+  for(const p of project.patterns){const rhs=new Float64Array(free),ff=FFull[p.name];for(let d=0;d<ndof;d++)if(dmap[d]>=0)rhs[dmap[d]]=ff[d];const ur=sky.solve(rhs),uf=new Float64Array(ndof);for(let d=0;d<ndof;d++)if(dmap[d]>=0)uf[d]=ur[dmap[d]];uPat[p.name]=uf}
+  const bGr=new Map();bSegs.forEach((b,i)=>{const a=bGr.get(b.beamId)||[];a.push(i);bGr.set(b.beamId,a)});
+  const build=(name,factors)=>{
+    const u=new Float64Array(ndof),f=new Float64Array(ndof);let app=0;
+    for(const[pn,fac]of Object.entries(factors)){if(!fac||!uPat[pn])continue;const up=uPat[pn],fp=FFull[pn];for(let i=0;i<ndof;i++){u[i]+=fac*up[i];f[i]+=fac*fp[i]}app+=fac*appTot[pn]}
+    const nodalW=new Float64Array(nn);let minW=0;for(let i=0;i<nn;i++){nodalW[i]=u[3*i]*1000;if(nodalW[i]<minW)minW=nodalW[i]}
+    let maxM11=-1e9,minM11=1e9,maxM22=-1e9,minM22=1e9,maxV=0;
+    const shRes=shells.map((sh,idx)=>{
+      const ue=new Float64Array(12);for(let i=0;i<4;i++){const n=sh.nodes[i];ue[3*i]=u[3*n];ue[3*i+1]=u[3*n+1];ue[3*i+2]=u[3*n+2]}
+      const sf=mitc4Forces(shCo[idx],E,nu,sh.t,ue),VMax=Math.hypot(sf.V13,sf.V23);
+      if(sf.M11>maxM11)maxM11=sf.M11;if(sf.M11<minM11)minM11=sf.M11;if(sf.M22>maxM22)maxM22=sf.M22;if(sf.M22<minM22)minM22=sf.M22;if(VMax>maxV)maxV=VMax;
+      return{slabId:sh.slabId,M11:sf.M11,M22:sf.M22,VMax};
+    });
+    const bmRes=[];
+    for(const[bid,idxs]of bGr.entries()){
+      let mxM=-1e9,mnM=1e9,mxV=0,mxT=0;
+      for(const si of idxs){
+        const sg=bSegs[si],m=bmM[si];let wd=0;for(const p of project.patterns){const fc=factors[p.name]||0;if(p.selfWeight)wd+=fc*p.selfWeight*gam*sg.b*sg.h;if(p.type==='SuperDead')wd+=fc*sg.lineLoad}
+        const ug=[u[3*sg.n1],u[3*sg.n1+1],u[3*sg.n1+2],u[3*sg.n2],u[3*sg.n2+1],u[3*sg.n2+2]];
+        const ul=[ug[0],m.c*ug[1]+m.s*ug[2],-m.s*ug[1]+m.c*ug[2],ug[3],m.c*ug[4]+m.s*ug[5],-m.s*ug[4]+m.c*ug[5]];
+        const fe=new Float64Array(6);for(let i=0;i<6;i++){let sm=m.Floc[i]*wd;for(let j=0;j<6;j++)sm+=m.Kloc[i*6+j]*ul[j];fe[i]=sm}
+        const V1=fe[0],M1=fe[2],T=Math.abs(fe[1]);
+        for(const pos of[0,sg.L/2,sg.L]){const V=V1-wd*pos,M=M1+V1*pos-0.5*wd*pos*pos;if(M>mxM)mxM=M;if(M<mnM)mnM=M;if(Math.abs(V)>mxV)mxV=Math.abs(V);if(T>mxT)mxT=T}
+      }
+      bmRes.push({beamId:bid,maxM3:mxM,minM3:mnM,maxV2:mxV,maxT:mxT});
+    }
+    let rxSum=0,maxFz=0;
+    const colRes=cols.map((c,i)=>{
+      const ci=cIdx.get(c.node);let ku=0;for(const[d2,kv]of rMaps[ci].entries())ku+=kv*u[d2];
+      const Fz=ku-f[3*c.node],Mx=cSpr[i].kx*u[3*c.node+1],My=cSpr[i].ky*u[3*c.node+2];
+      rxSum+=Fz;if(Math.abs(Fz)>maxFz)maxFz=Math.abs(Fz);
+      return{columnId:c.columnId,Fz,Mx,My};
+    });
+    const errPct=Math.abs(app)>1e-6?Math.abs(rxSum-app)/Math.abs(app)*100:0;
+    return{name,nodalW,shells:shRes,beams:bmRes,columns:colRes,eq:{app,rx:rxSum,errPct},sum:{minW,maxM11,minM11,maxM22,minM22,maxV,maxFz}};
+  };
+  const cases={},order=[];
+  for(const c of project.combos){cases[c.name]=build(c.name,c.factors);order.push(c.name)}
+  for(const p of project.patterns){cases[p.name]=build(p.name,{[p.name]:1});order.push(p.name)}
+  return{ms:Math.round(performance.now()-t0),nodes,shells,beams:bSegs,cols,free,maxH:sky.maxH,cases,order};
+}
+
+// ═══════════════════════════════════════════════════════════════
+// Interactive UI & Canvas
+// ═══════════════════════════════════════════════════════════════
+let project = buildBenchmark(2, 2);
+let res = null, showMesh = true, activeCase = 'ULS', overlay = 'M11', subTab = 'cols';
+let view = { s: 25, ox: 70, oy: 520 }, size = { w: 600, h: 480, dpr: 1 };
+const $ = id => document.getElementById(id);
+const toast = msg => { const el=$('toast'); el.textContent=msg; el.style.display='block'; clearTimeout(el._t); el._t=setTimeout(()=>el.style.display='none',2800) };
+const col = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || '#888';
+const w2s = p => [view.ox + p[0]*view.s, view.oy - p[1]*view.s];
+const s2w = (x,y) => [(x - view.ox)/view.s, (view.oy - y)/view.s];
+
+function syncCfgInputs(){
+  $('inFcu').value = project.materials.fcu; $('inFy').value = project.materials.fy;
+  $('inGamma').value = project.materials.gamma; $('inNu').value = project.materials.nu;
+  $('outEc').textContent = ecGPa(project.materials.fcu).toFixed(1) + ' GPa';
+  $('inSlabT').value = project.sections.slabs[0]?.t ?? 200;
+  $('inSdl').value = project.elements.slabs[0]?.sdl ?? 2;
+  $('inLive').value = project.elements.slabs[0]?.live ?? 2;
+  const xs=project.grid.x.map(a=>a.v),ys=project.grid.y.map(a=>a.v);
+  $('hdrMeta').textContent = `${project.name} · ${(Math.max(...xs)-Math.min(...xs)).toFixed(2)}×${(Math.max(...ys)-Math.min(...ys)).toFixed(2)} m · ${project.elements.slabs.length} بلاطة · ${project.elements.beams.length} كمرة · ${project.elements.columns.length} عمود`;
+}
+
+function fitView(){
+  const pts=[...project.grid.x.flatMap(a=>project.grid.y.map(b=>[a.v,b.v])),...project.elements.slabs.flatMap(s=>s.pts)];
+  const x0=Math.min(...pts.map(p=>p[0])),x1=Math.max(...pts.map(p=>p[0])),y0=Math.min(...pts.map(p=>p[1])),y1=Math.max(...pts.map(p=>p[1]));
+  const bw=Math.max(x1-x0,1),bh=Math.max(y1-y0,1),m=64;
+  const s=Math.max(2,Math.min((size.w-2*m)/bw,(size.h-2*m)/bh));
+  view={s,ox:m+(size.w-2*m-bw*s)/2-x0*s,oy:m+(size.h-2*m-bh*s)/2+y1*s};
+  draw();
+}
+
+function draw(){
+  const cv=$('cv'),ctx=cv.getContext('2d'),{w,h,dpr}=size;
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+  const C={bg:col('--pn'),ink:col('--ink'),mut:col('--mut'),ln:col('--ln'),ac:col('--ac'),bad:col('--bad')};
+  ctx.fillStyle=C.bg;ctx.fillRect(0,0,w,h);
+  const path=pts=>{ctx.beginPath();pts.forEach((q,i)=>{const[x,y]=w2s(q);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.closePath()};
+  // Grid
+  const X=[...project.grid.x].sort((a,b)=>a.v-b.v),Y=[...project.grid.y].sort((a,b)=>a.v-b.v);
+  const[gx0,gy0]=w2s([X[0].v,Y[0].v]),[gx1,gy1]=w2s([X[X.length-1].v,Y[Y.length-1].v]);
+  ctx.lineWidth=1;ctx.setLineDash([7,4]);ctx.strokeStyle=C.mut;ctx.globalAlpha=.4;ctx.beginPath();
+  for(const a of X){const[x]=w2s([a.v,0]);ctx.moveTo(x,gy0+14);ctx.lineTo(x,gy1-14)}
+  for(const a of Y){const[,y]=w2s([0,a.v]);ctx.moveTo(gx0-14,y);ctx.lineTo(gx1+14,y)}
+  ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+  // Slabs base fill
+  for(const s of project.elements.slabs){path(s.pts);ctx.fillStyle=C.ac;ctx.globalAlpha=.12;ctx.fill();ctx.globalAlpha=.65;ctx.strokeStyle=C.ac;ctx.lineWidth=1;ctx.stroke();ctx.globalAlpha=1}
+  // Contours + Mesh
+  const ac = res?.cases[activeCase];
+  if(res && ac){
+    if(overlay !== 'none' && ac.shells.length){
+      const vals=ac.shells.map((sf,i)=>overlay==='M11'?sf.M11:overlay==='M22'?sf.M22:overlay==='VMax'?sf.VMax:res.shells[i].nodes.reduce((a,n)=>a+ac.nodalW[n],0)/4);
+      let mn=Math.min(...vals),mx=Math.max(...vals),sp=Math.max(mx-mn,1e-6);
+      for(let i=0;i<res.shells.length;i++){
+        path(res.shells[i].nodes.map(n=>[res.nodes[n].x,res.nodes[n].y]));
+        const t=Math.max(0,Math.min(1,(vals[i]-mn)/sp));
+        ctx.fillStyle=`hsla(${((1-t)*240).toFixed(0)},82%,50%,0.70)`;ctx.fill();
+      }
+      // Legend
+      const lx=12,ly=h-34,lw=175,lh=10,gr=ctx.createLinearGradient(lx,0,lx+lw,0);
+      gr.addColorStop(0,'hsl(240,82%,50%)');gr.addColorStop(.25,'hsl(180,82%,50%)');gr.addColorStop(.5,'hsl(120,82%,50%)');gr.addColorStop(.75,'hsl(60,82%,50%)');gr.addColorStop(1,'hsl(0,82%,50%)');
+      ctx.fillStyle=C.bg;ctx.globalAlpha=.92;ctx.fillRect(lx-6,ly-17,lw+12,34);ctx.globalAlpha=1;ctx.strokeStyle=C.ln;ctx.strokeRect(lx-6,ly-17,lw+12,34);
+      ctx.fillStyle=gr;ctx.fillRect(lx,ly,lw,lh);
+      const u=overlay==='Uz'?'mm':overlay==='VMax'?'kN/m':'kN·m/m';
+      ctx.fillStyle=C.ink;ctx.font='10.5px system-ui';ctx.textAlign='left';ctx.fillText(`${overlay} [${u}]: ${mn.toFixed(2)}`,lx,ly-4);
+      ctx.textAlign='right';ctx.fillText(mx.toFixed(2),lx+lw,ly-4);
+    }
+    if(showMesh){ctx.strokeStyle=C.ink;ctx.lineWidth=.55;ctx.globalAlpha=.32;for(const sh of res.shells){path(sh.nodes.map(n=>[res.nodes[n].x,res.nodes[n].y]));ctx.stroke()}ctx.globalAlpha=1}
+  }
+  // Openings
+  for(const o of project.elements.openings){path(o.pts);ctx.fillStyle=C.bg;ctx.fill();ctx.strokeStyle=C.bad;ctx.lineWidth=1.5;ctx.setLineDash([4,3]);ctx.stroke();ctx.setLineDash([])}
+  // Beams
+  ctx.strokeStyle=C.ink;ctx.lineWidth=2.4;ctx.globalAlpha=.78;
+  for(const b of project.elements.beams){const[a,z]=beamLine(b).map(w2s);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(z[0],z[1]);ctx.stroke()}
+  ctx.globalAlpha=1;
+  // Columns
+  ctx.fillStyle=C.ink;
+  for(const k of project.elements.columns){const[x,y]=w2s([k.x,k.y]);ctx.fillRect(x-4,y-4,8,8)}
+  // Axis bubbles
+  const bub=(x,y,t)=>{ctx.beginPath();ctx.arc(x,y,11,0,7);ctx.fillStyle=C.bg;ctx.fill();ctx.strokeStyle=C.ac;ctx.lineWidth=1.4;ctx.stroke();ctx.fillStyle=C.ink;ctx.font='600 11px system-ui';ctx.textAlign='center';ctx.fillText(t,x,y+4)};
+  X.forEach(a=>bub(w2s([a.v,0])[0],gy1-26,a.name));
+  Y.forEach(a=>bub(gx0-26,w2s([0,a.v])[1],a.name));
+}
+
+function renderResultsUI(){
+  if(!res)return;
+  const sel=$('caseSel'); sel.innerHTML=res.order.map(c=>`<option value="${c}">${c}</option>`).join(''); sel.value=activeCase;
+  const ac=res.cases[activeCase];
+  $('anSummary').innerHTML=`
+    <h3>إحصائيات الحلّال (Skyline LDLᵀ)</h3>
+    <div class="kv"><span>زمن الحل</span><b>${res.ms} ms</b></div>
+    <div class="kv"><span>العقد / درجات الحرية</span><span>${res.nodes.length} / ${res.free}</span></div>
+    <div class="kv"><span>عناصر MITC4 / كمرات / أعمدة</span><span>${res.shells.length} / ${res.beams.length} / ${res.cols.length}</span></div>
+    <div class="kv"><span>نصف النطاق (RCM)</span><span>${res.maxH}</span></div>
+    <h3>التحقق من الاتزان (${ac.name})</h3>
+    <div class="kv"><span>الأحمال المطبّقة ΣP</span><b>${r2(ac.eq.app)} kN</b></div>
+    <div class="kv"><span>ردود الأفعال ΣRz</span><b>${r2(ac.eq.rx)} kN</b></div>
+    <div class="kv"><span>خطأ الاتزان</span><b style="color:var(--ac)">${ac.eq.errPct.toFixed(4)} %</b></div>
+    <h3>القيم القصوى (${ac.name})</h3>
+    <div class="kv"><span>أقصى هبوط Uz</span><b>${r2(ac.sum.minW)} mm</b></div>
+    <div class="kv"><span>M11 (+ / −)</span><span>${r2(ac.sum.maxM11)} / ${r2(ac.sum.minM11)} kN·m/m</span></div>
+    <div class="kv"><span>M22 (+ / −)</span><span>${r2(ac.sum.maxM22)} / ${r2(ac.sum.minM22)} kN·m/m</span></div>
+    <div class="kv"><span>أقصى قص بلاطة VMax</span><span>${r2(ac.sum.maxV)} kN/m</span></div>
+    <div class="kv"><span>أقصى رد فعل عمود Fz</span><b>${r2(ac.sum.maxFz)} kN</b></div>
+  `;
+  renderTable();
+  draw();
+}
+
+function renderTable(){
+  if(!res)return;
+  const ac=res.cases[activeCase], box=$('tblBox');
+  if(subTab==='cols'){
+    box.innerHTML=`<table><thead><tr><th>العمود</th><th>Fz (kN)</th><th>Mx</th><th>My</th></tr></thead><tbody>${ac.columns.map(c=>`<tr><td><b>${c.columnId}</b></td><td>${r2(c.Fz)}</td><td>${r2(c.Mx)}</td><td>${r2(c.My)}</td></tr>`).join('')}</tbody></table>`;
+  } else if(subTab==='beams'){
+    box.innerHTML=`<table><thead><tr><th>الكمرة</th><th>M3+</th><th>M3−</th><th>V2</th><th>T</th></tr></thead><tbody>${ac.beams.map(b=>`<tr><td><b>${b.beamId}</b></td><td>${r2(b.maxM3)}</td><td>${r2(b.minM3)}</td><td>${r2(b.maxV2)}</td><td>${r2(b.maxT)}</td></tr>`).join('')}</tbody></table>`;
+  } else {
+    const byS=new Map();for(const s of ac.shells){const o=byS.get(s.slabId)||{m1p:-1e9,m1n:1e9,m2p:-1e9,m2n:1e9,v:0};o.m1p=Math.max(o.m1p,s.M11);o.m1n=Math.min(o.m1n,s.M11);o.m2p=Math.max(o.m2p,s.M22);o.m2n=Math.min(o.m2n,s.M22);o.v=Math.max(o.v,s.VMax);byS.set(s.slabId,o)}
+    box.innerHTML=`<table><thead><tr><th>البلاطة</th><th>M11+/−</th><th>M22+/−</th><th>VMax</th></tr></thead><tbody>${[...byS.entries()].map(([id,o])=>`<tr><td><b>${id}</b></td><td>${r2(o.m1p)} / ${r2(o.m1n)}</td><td>${r2(o.m2p)} / ${r2(o.m2n)}</td><td>${r2(o.v)}</td></tr>`).join('')}</tbody></table>`;
+  }
+}
+
+function executeRun(){
+  try{
+    res = runFEM(project, parseFloat($('meshSel').value));
+    activeCase = res.cases['ULS'] ? 'ULS' : res.order[0];
+    $('btnUnlock').style.display='';
+    renderResultsUI();
+    toast(`اكتمل التحليل في ${res.ms} ms — خطأ الاتزان ${res.cases[activeCase].eq.errPct.toFixed(4)}%`);
+  }catch(e){toast(e.message||'خطأ في التحليل')}
+}
+
+$('btnRun').onclick = executeRun;
+$('btnUnlock').onclick = () => { res=null; $('btnUnlock').style.display='none'; $('anSummary').innerHTML='<p class="mut">تم فك القفل. عدّل المعطيات ثم اضغط Run Analysis.</p>'; draw(); toast('تم فك قفل النموذج') };
+$('btnBench').onclick = () => { project=buildBenchmark(2,2); res=null; $('btnUnlock').style.display='none'; syncCfgInputs(); fitView(); toast('تم تحميل المشروع المعياري 16.9×19 m') };
+$('btnMesh').onclick = () => { showMesh=!showMesh; $('btnMesh').classList.toggle('p',showMesh); draw() };
+$('btnFit').onclick = $('zFit').onclick = fitView;
+$('zIn').onclick = () => { view.s*=1.3; draw() };
+$('zOut').onclick = () => { view.s/=1.3; draw() };
+$('caseSel').onchange = e => { activeCase=e.target.value; renderResultsUI() };
+$('ovSel').onchange = e => { overlay=e.target.value; draw() };
+$('btnApplyCfg').onclick = () => {
+  project.materials.fcu=parseFloat($('inFcu').value)||30; project.materials.fy=parseFloat($('inFy').value)||460;
+  project.materials.gamma=parseFloat($('inGamma').value)||25; project.materials.nu=parseFloat($('inNu').value)||0.2;
+  const t=parseFloat($('inSlabT').value)||200, sdl=parseFloat($('inSdl').value)||0, lv=parseFloat($('inLive').value)||0;
+  project.sections.slabs.forEach(s=>s.t=t); project.elements.slabs.forEach(s=>{s.sdl=sdl;s.live=lv});
+  res=null; $('btnUnlock').style.display='none'; syncCfgInputs(); draw(); toast('تم تحديث المعطيات — شغّل التحليل الآن');
+};
+$('btnSave').onclick = () => { const b=new Blob([JSON.stringify({app:'etabs-web-bs8110',v:3,project},null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(project.name||'project')+'.json';a.click() };
+$('btnOpen').onclick = () => $('fileIn').click();
+$('fileIn').onchange = async e => { const f=e.target.files[0]; if(!f)return; try{const o=JSON.parse(await f.text());project=o.project||o;res=null;$('btnUnlock').style.display='none';syncCfgInputs();fitView();toast('تم فتح المشروع بنجاح')}catch{alert('ملف JSON غير صالح')} e.target.value='' };
+document.querySelectorAll('#sidePanel > .tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#sidePanel > .tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');['an','cfg','tbl'].forEach(k=>$('tab-'+k).style.display=k===b.dataset.tab?'':'none')});
+document.querySelectorAll('#subTabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#subTabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');subTab=b.dataset.st;renderTable()});
+window.addEventListener('keydown', e => { if(e.key==='F5'){e.preventDefault();executeRun()} });
+
+// Pan, Zoom & Hover readout
+const cv=$('cv'), wrap=$('cvWrap'); let drag=null;
+cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); drag={x:e.clientX,y:e.clientY,ox:view.ox,oy:view.oy} };
+cv.onpointerup = cv.onpointercancel = () => { drag=null };
+cv.onpointermove = e => {
+  const b=cv.getBoundingClientRect(),sx=e.clientX-b.left,sy=e.clientY-b.top;
+  if(drag){view.ox=drag.ox+(e.clientX-drag.x);view.oy=drag.oy+(e.clientY-drag.y);draw();return}
+  const w=s2w(sx,sy); $('stCoord').textContent=`X ${w[0].toFixed(3)} · Y ${w[1].toFixed(3)}`;
+  const ac=res?.cases[activeCase]; let valTxt='';
+  if(res && ac && overlay!=='none'){
+    for(let i=0;i<res.shells.length;i++){
+      const sh=res.shells[i],pts=sh.nodes.map(n=>[res.nodes[n].x,res.nodes[n].y]);
+      if(pointInPoly(w,pts)){
+        const sf=ac.shells[i],v=overlay==='M11'?sf.M11:overlay==='M22'?sf.M22:overlay==='VMax'?sf.VMax:sh.nodes.reduce((a,n)=>a+ac.nodalW[n],0)/4;
+        const u=overlay==='Uz'?'mm':overlay==='VMax'?'kN/m':'kN·m/m';
+        valTxt=`${sh.slabId} · ${overlay} = ${v.toFixed(2)} ${u}`; break;
+      }
+    }
+  }
+  $('stVal').textContent=valTxt;
+};
+cv.addEventListener('wheel', e => { e.preventDefault(); const b=cv.getBoundingClientRect(),cx=e.clientX-b.left,cy=e.clientY-b.top,f=Math.exp(-e.deltaY*0.0015),ns=Math.max(2,Math.min(400,view.s*f)); view={s:ns,ox:cx-(cx-view.ox)*(ns/view.s),oy:cy-(cy-view.oy)*(ns/view.s)}; draw() }, {passive:false});
+new ResizeObserver(()=>{const dpr=window.devicePixelRatio||1,w=wrap.clientWidth,h=wrap.clientHeight;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.width=w+'px';cv.style.height=h+'px';size={w,h,dpr};fitView()}).observe(wrap);
+
+syncCfgInputs();
+setTimeout(executeRun, 120);
+</script>
+</body>
+</html>

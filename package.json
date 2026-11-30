@@ -1,0 +1,33 @@
+{
+  "name": "etabs-web-bs8110",
+  "private": true,
+  "version": "1.2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "test:phase3": "tsx tests/phase3.verify.ts",
+    "test:phase5": "tsx tests/phase5.verify.ts",
+    "test:phase6": "tsx tests/phase6.verify.ts",
+    "test:all": "tsx tests/phase3.verify.ts && tsx tests/phase4.verify.ts && tsx tests/phase5.verify.ts && tsx tests/phase6.verify.ts",
+    "test:phase4": "tsx tests/phase4.verify.ts"
+  },
+  "dependencies": {
+    "immer": "^10.1.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "three": "^0.160.0",
+    "zustand": "^4.5.5"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.3",
+    "@types/react-dom": "^18.3.0",
+    "@types/three": "^0.160.0",
+    "@vitejs/plugin-react": "^4.3.1",
+    "tsx": "^4.19.2",
+    "typescript": "~5.5.4",
+    "vite": "^5.4.2",
+    "@types/node": "^20.14.0"
+  }
+}

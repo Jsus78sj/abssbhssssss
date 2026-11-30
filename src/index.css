@@ -1,0 +1,99 @@
+:root{--bg:#eef0f2;--pn:#fff;--ink:#17202a;--mut:#667085;--ln:#d5dae1;--ac:#0b6e72;--hd:#16303a;--bad:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1418;--pn:#192027;--ink:#e5eaef;--mut:#8f9cab;--ln:#2c3641;--ac:#4cc3c6;--hd:#0b1115;--bad:#ff8a80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Segoe UI",Tahoma,system-ui,sans-serif}
+header{display:flex;gap:6px;align-items:center;padding:8px 10px;background:var(--hd);color:#e8f1f2;overflow-x:auto;white-space:nowrap}
+header button{background:transparent;border:1px solid #ffffff30;color:inherit;padding:6px 10px;border-radius:6px;cursor:pointer}
+header button:disabled{opacity:.4;cursor:not-allowed}
+header .run{background:var(--ac);border-color:var(--ac);color:#fff}
+main{display:grid;gap:10px;padding:10px;grid-template-columns:1fr}
+@media(min-width:900px){main{grid-template-columns:340px 1fr}}
+.pn{background:var(--pn);border:1px solid var(--ln);border-radius:8px;padding:10px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px}
+.tabs button,.btn{border:1px solid var(--ln);background:var(--bg);color:inherit;border-radius:6px;padding:6px 10px;cursor:pointer}
+.tabs .on,.btn.p{background:var(--ac);border-color:var(--ac);color:#fff}
+input,select{background:var(--bg);color:inherit;border:1px solid var(--ln);border-radius:6px;padding:6px 8px;width:100%;min-width:0}
+.ax{display:grid;grid-template-columns:70px 1fr 34px;gap:6px;margin-bottom:6px}
+.f{display:grid;grid-template-columns:130px 1fr;gap:8px;align-items:center;margin-bottom:8px}
+table{width:100%;border-collapse:collapse;margin-bottom:10px}
+td,th{padding:3px;text-align:start;border-bottom:1px solid var(--ln);font-weight:400}
+th{color:var(--mut);font-size:12px}
+h3{margin:10px 0 6px;font-size:14px}
+.mut{color:var(--mut)}
+
+/* ───── Phase 2: plan editor ───── */
+header{position:sticky;top:0;z-index:9}
+main{max-width:1600px;margin:auto}
+#ws{order:1;min-width:0}#tools{order:2}#prp{order:3}#exp{order:4}
+#tools{display:flex;gap:6px;overflow-x:auto;padding:2px}
+#tools button{flex:none;min-width:44px;height:42px;display:grid;place-items:center;border:1px solid var(--ln);background:var(--pn);color:inherit;border-radius:6px;cursor:pointer}
+#tools button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+@media(min-width:900px){
+  main{grid-template-columns:52px 300px 1fr 260px;align-items:start}
+  #tools{flex-direction:column;order:1;overflow:visible;position:sticky;top:56px}#exp{order:2}#ws{order:3}#prp{order:4}
+}
+.drawbar{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:flex-end;margin-bottom:6px}
+.db{display:flex;flex-direction:column;font-size:11px;color:var(--mut);min-width:70px}
+.db select,.db input{padding:4px 6px;font-size:13px;color:var(--ink)}
+.db.hl input{border-color:var(--ac)}
+.sw{display:flex;gap:4px;margin-inline-start:auto}
+.btn.sm{padding:3px 8px;font-size:12px}
+.pcv{display:flex;flex-direction:column;direction:ltr}
+.pcv-wrap{position:relative;height:62vh;min-height:360px;border:1px solid var(--ln);border-radius:8px;overflow:hidden}
+@media(min-width:900px){.pcv-wrap{height:calc(100vh - 230px);min-height:460px}}
+.zoom{position:absolute;inset-inline-end:8px;bottom:8px;display:flex;flex-direction:column;gap:4px}
+.zoom .btn{width:36px;height:36px;padding:0;font-size:18px;background:var(--pn)}
+.status{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:6px 2px 0;font-size:12px;direction:rtl}
+.status .coord{direction:ltr;font-variant-numeric:tabular-nums}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.kv{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px dashed var(--ln)}.kv span:first-child{color:var(--mut)}
+.modal{position:fixed;inset:0;z-index:20;background:#0009;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--pn);width:100%;max-width:520px;max-height:92%;overflow:auto;border-radius:14px 14px 0 0;padding:12px 14px calc(14px + env(safe-area-inset-bottom,0px))}
+@media(min-width:900px){.modal{align-items:center}.sheet{border-radius:12px}}
+.wh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-weight:600}
+.toast{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--hd);color:#e8f1f2;padding:8px 16px;border-radius:20px;z-index:30;font-size:13px;box-shadow:0 2px 10px #0006}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+
+/* ───── Phase 3: FEM analysis progress ───── */
+.prog-wrap{height:6px;background:var(--ln);border-radius:4px;overflow:hidden;margin-top:8px}
+.prog-bar{height:100%;background:var(--ac);transition:width .2s ease}
+
+/* ───── Phase 4: 3D viewer, beam diagrams & results tables ───── */
+.ws-split{display:grid;gap:10px;grid-template-columns:1fr}
+@media(min-width:1180px){.ws-split{grid-template-columns:1fr 1fr}}
+.v3d-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px;direction:rtl}
+.v3d-sc{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut)}
+.v3d-sc input[type="range"]{width:100px;padding:0}
+.bar{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.sheet-lg{max-width:680px}
+.sheet-xl{max-width:960px}
+.diag-card{border:1px solid var(--ln);border-radius:8px;padding:6px 8px;margin-bottom:8px;background:var(--bg)}
+.diag-hd{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;margin-bottom:2px}
+.scrubber{border:1px solid var(--ln);border-radius:8px;padding:8px 10px;background:var(--bg);margin-top:4px}
+.scrubber input[type="range"]{width:100%;margin:4px 0}
+.tbl-box{max-height:54vh;overflow:auto;border:1px solid var(--ln);border-radius:6px;padding:0 6px}
+.tbl-box thead th{position:sticky;top:0;background:var(--pn);z-index:1;padding:6px 4px}
+
+/* ───── Phase 4.2: quick result buttons & floating interactive tooltip ───── */
+.quick-grp{margin:8px 0 4px;font-size:12px}
+.quick-grp .row{gap:4px}
+.plan-tip{position:absolute;z-index:12;pointer-events:none;background:var(--pn);border:1px solid var(--ac);border-radius:8px;padding:6px 9px;font-size:11.5px;line-height:1.45;box-shadow:0 4px 14px #0004;min-width:208px;direction:ltr;color:var(--ink)}
+.plan-tip .tip-hd{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed var(--ln);padding-bottom:3px;margin-bottom:3px;color:var(--ac)}
+.plan-tip small{color:var(--mut)}
+
+/* ───── Phase 5: BS 8110-97 Design badges & step-by-step calculation sheet ───── */
+.bdg{display:inline-block;padding:1px 6px;border-radius:10px;font-size:10.5px;font-weight:700;white-space:nowrap}
+.bdg.ok{background:#15803d22;color:#15803d;border:1px solid #15803d55}
+.bdg.warn{background:#d9770622;color:#b45309;border:1px solid #d9770655}
+.bdg.bad{background:#b3261e22;color:var(--bad);border:1px solid #b3261e66}
+.warn-box{border:1px solid var(--bad);background:#b3261e14;border-radius:8px;padding:8px 10px;margin:8px 0;font-size:12.5px}
+.warn-box ul{margin:4px 0 0;padding-inline-start:18px}
+.calc-steps{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.calc-card{border:1px solid var(--ln);border-inline-start:3px solid var(--ac);border-radius:6px;padding:7px 10px;background:var(--bg);font-size:12.5px}
+.calc-card.warn{border-inline-start-color:#d97706}
+.calc-card.bad{border-inline-start-color:var(--bad)}
+.calc-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:3px}
+.calc-eq{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;color:var(--mut);direction:ltr;text-align:left;margin-bottom:2px}
+.calc-sub{font-size:12px;color:var(--ink)}
+.calc-res{font-weight:700;color:var(--ac);margin-top:3px}
+.calc-card.bad .calc-res{color:var(--bad)}

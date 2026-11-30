@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ETABS Web — BS 8110 · المرحلة 1</title>
+<style>
+:root{--bg:#eef0f2;--pn:#fff;--ink:#17202a;--mut:#667085;--ln:#d5dae1;--ac:#0b6e72;--acb:#dff0f0;--bad:#b3261e;--hd:#16303a;--hdi:#e8f1f2;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1418;--pn:#192027;--ink:#e5eaef;--mut:#8f9cab;--ln:#2c3641;--ac:#4cc3c6;--acb:#16353a;--bad:#ff8a80;--hd:#0b1115;--hdi:#dbe6ea;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1418;--pn:#192027;--ink:#e5eaef;--mut:#8f9cab;--ln:#2c3641;--ac:#4cc3c6;--acb:#16353a;--bad:#ff8a80;--hd:#0b1115;--hdi:#dbe6ea;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Segoe UI",Tahoma,"Noto Naskh Arabic",system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--hd);z-index:10}
+button,input,select{font:inherit;color:inherit}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--hd);color:var(--hdi);display:flex;gap:6px;align-items:center;padding:8px 10px;overflow-x:auto;white-space:nowrap}
+header b{font-size:15px;margin-inline-end:8px}
+header button{background:transparent;border:1px solid #ffffff30;color:var(--hdi);padding:6px 10px;border-radius:6px;cursor:pointer;min-height:34px}
+header button:hover:not(:disabled){background:#ffffff18}
+header button:disabled{opacity:.4;cursor:not-allowed}
+header .run{background:var(--ac);border-color:var(--ac);color:#fff}
+main{display:grid;gap:10px;padding:10px;grid-template-columns:1fr;max-width:1500px;margin:auto}
+#ws{order:1}#tools{order:2}#exp{order:3}#prp{order:4}
+.pan,#ws{background:var(--pn);border:1px solid var(--ln);border-radius:8px;padding:10px}
+#tools{display:flex;gap:6px;overflow-x:auto}
+#tools button{flex:none;min-width:44px;height:40px;border:1px solid var(--ln);background:var(--bg);border-radius:6px;opacity:.55}
+h3{margin:0 0 8px;font-size:14px}
+.ti{display:flex;justify-content:space-between;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--ln);padding:9px 2px;cursor:pointer}
+.ti:hover{color:var(--ac)}.ti i{font-style:normal;color:var(--mut)}
+.kv{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed var(--ln)}.kv span:first-child{color:var(--mut)}
+#plan svg{display:block;margin:auto}
+#msg{min-height:20px;color:var(--ac);margin-top:6px}
+.wh{display:flex;justify-content:space-between;gap:8px;margin-bottom:8px;font-weight:600}
+.wh small{color:var(--mut);font-weight:400}
+@media(min-width:900px){main{grid-template-columns:52px 210px 1fr 250px;align-items:start}
+#tools{flex-direction:column;order:1;overflow:visible}#exp{order:2}#ws{order:3}#prp{order:4}}
+#modal{position:fixed;inset:0;z-index:20;background:#0009;display:flex;align-items:flex-end;justify-content:center}
+#modal[hidden]{display:none}
+.sheet{background:var(--pn);width:100%;max-width:880px;max-height:92%;border-radius:14px 14px 0 0;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(min-width:900px){#modal{align-items:center}.sheet{border-radius:12px;max-height:90%}}
+.mh{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--ln);font-weight:700}
+.mb{padding:14px;overflow:auto}
+.x{background:none;border:0;font-size:22px;cursor:pointer;color:var(--mut)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:620px){.row{grid-template-columns:1fr}}
+input,select{background:var(--bg);border:1px solid var(--ln);border-radius:6px;padding:6px 8px;min-width:0;width:100%}
+input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+.ax{display:grid;grid-template-columns:70px 1fr 34px;gap:6px;margin-bottom:6px}
+.ax button,.btn{border:1px solid var(--ln);background:var(--bg);border-radius:6px;cursor:pointer;padding:6px 10px}
+.btn.p{background:var(--ac);border-color:var(--ac);color:#fff}
+.seg{display:inline-flex;border:1px solid var(--ln);border-radius:8px;overflow:hidden;margin-bottom:12px}
+.seg button{border:0;background:var(--bg);padding:7px 14px;cursor:pointer}.seg .on{background:var(--ac);color:#fff}
+.tot{color:var(--mut);margin:6px 0}
+.warn{color:var(--bad);font-size:13px}
+table{width:100%;border-collapse:collapse;margin-bottom:12px}
+td,th{padding:4px;text-align:start;font-weight:400;border-bottom:1px solid var(--ln);vertical-align:middle}
+th{color:var(--mut);font-size:12px}
+td input,td select{min-width:64px}
+textarea{width:100%;height:240px;background:var(--bg);color:var(--ink);border:1px solid var(--ln);border-radius:6px;direction:ltr;font:12px monospace}
+.gap{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.f{display:grid;grid-template-columns:130px 1fr;gap:8px;align-items:center;margin-bottom:8px}
+</style>
+</head>
+<body>
+<header>
+<b>ETABS Web · BS 8110</b>
+<button data-act="new">مشروع جديد</button>
+<button data-act="save">حفظ JSON</button>
+<button data-act="open">فتح JSON</button>
+<button data-act="m:grid">المحاور</button>
+<button data-act="m:mat">المواد</button>
+<button data-act="m:sec">القطاعات</button>
+<button data-act="m:load">الأحمال</button>
+<button data-act="m:combo">التراكيب</button>
+<button data-act="undo" id="bu" title="تراجع">↶</button>
+<button data-act="redo" id="br" title="إعادة">↷</button>
+<button class="run" disabled title="يُفعَّل في المرحلة 3">Run Analysis</button>
+</header>
+<main>
+<nav id="tools" aria-label="أدوات الرسم">
+<button disabled title="تحديد — المرحلة 2">↖</button><button disabled title="عمود — المرحلة 2">▮</button><button disabled title="كمرة — المرحلة 2">━</button><button disabled title="بلاطة — المرحلة 2">▭</button><button disabled title="فتحة — المرحلة 2">⊠</button>
+</nav>
+<aside class="pan" id="exp"></aside>
+<section id="ws"><div class="wh"><span>المسقط: شبكة المحاور</span><small id="wi"></small></div><div id="plan"></div><div id="msg"></div></section>
+<aside class="pan" id="prp"><h3>خصائص المشروع</h3><input data-k="name" id="pname" aria-label="اسم المشروع"><div id="prpb"></div></aside>
+</main>
+<div id="modal" hidden><div class="sheet"><div class="mh"><span id="mt"></span><button class="x" data-act="close" aria-label="إغلاق">×</button></div><div class="mb" id="mb"></div></div></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+const r4=n=>+(+n).toFixed(4);
+const DEF=()=>({name:"مشروع جديد",grid:{mode:"spacing",x:[{n:"A",v:0},{n:"B",v:5},{n:"C",v:10}],y:[{n:"3",v:0},{n:"2",v:5},{n:"1",v:10}]},
+mat:{fcu:30,fy:460,gamma:25,nu:0.2},
+secs:{slabs:[{n:"S200",t:200,cv:25}],beams:[{n:"B300x600",b:300,h:600}],cols:[{n:"C300x600",b:300,h:600,H:3000,sup:"Fixed"}]},
+pats:[{n:"Dead",type:"Dead",sw:1},{n:"SuperDead",type:"Super Dead",sw:0},{n:"Live",type:"Live",sw:0}],
+combos:[{n:"ULS",f:[1.4,1.4,1.6]},{n:"SLS",f:[1,1,1]}],els:{cols:0,beams:0,slabs:0,open:0}});
+let S=DEF(),hist=[],redoS=[],snap=null,modal=null;
+try{const t=localStorage.getItem("ebw1");if(t)S=JSON.parse(t)}catch(e){}
+const ec=()=>20+0.2*S.mat.fcu;
+const srt=a=>[...a].sort((p,q)=>p.v-q.v);
+const len=a=>a.length?Math.max(...a.map(o=>o.v))-Math.min(...a.map(o=>o.v)):0;
+function msg(t){$("#msg").textContent=t;clearTimeout(msg.t);msg.t=setTimeout(()=>$("#msg").textContent="",4000)}
+function persist(){try{localStorage.setItem("ebw1",JSON.stringify(S))}catch(e){}}
+function mutate(fn){hist.push(JSON.stringify(S));if(hist.length>60)hist.shift();redoS=[];fn();all()}
+function setP(p,v){const k=p.split(".");let o=S;for(let i=0;i<k.length-1;i++)o=o[k[i]];o[k[k.length-1]]=v}
+function plan(){
+ const X=srt(S.grid.x),Y=srt(S.grid.y);if(X.length<2||Y.length<2)return"";
+ const x0=X[0].v,x1=X[X.length-1].v,y0=Y[0].v,y1=Y[Y.length-1].v,W=x1-x0||1,H=y1-y0||1,m=Math.max(W,H),r=m*.034,sw=m*.003,fs=r*.95,df=r*.62;
+ let s=`<svg viewBox="${x0-r*4} ${-y1-r*3.6} ${W+r*8.4} ${H+r*7.6}" style="width:100%;max-height:72vh;direction:ltr" role="img" aria-label="مخطط المحاور">`;
+ const col="var(--mut)";
+ X.forEach((a,i)=>{s+=`<line x1="${a.v}" x2="${a.v}" y1="${-y1-r*.4}" y2="${-y0+r*.4}" stroke="${col}" stroke-width="${sw}" stroke-dasharray="${r*.8} ${r*.3}"/><circle cx="${a.v}" cy="${-y1-r*1.4}" r="${r}" fill="var(--pn)" stroke="var(--ac)" stroke-width="${sw*1.5}"/><text x="${a.v}" y="${-y1-r*1.4+fs*.35}" font-size="${fs}" text-anchor="middle" fill="var(--ink)">${esc(a.n)}</text>`;
+  if(i)s+=`<text x="${(a.v+X[i-1].v)/2}" y="${-y0+r*1.9}" font-size="${df}" text-anchor="middle" fill="var(--mut)">${r4(a.v-X[i-1].v)}</text>`});
+ Y.forEach((a,i)=>{s+=`<line y1="${-a.v}" y2="${-a.v}" x1="${x0-r*.4}" x2="${x1+r*.4}" stroke="${col}" stroke-width="${sw}" stroke-dasharray="${r*.8} ${r*.3}"/><circle cx="${x0-r*1.4}" cy="${-a.v}" r="${r}" fill="var(--pn)" stroke="var(--ac)" stroke-width="${sw*1.5}"/><text x="${x0-r*1.4}" y="${-a.v+fs*.35}" font-size="${fs}" text-anchor="middle" fill="var(--ink)">${esc(a.n)}</text>`;
+  if(i)s+=`<text x="${x1+r*.9}" y="${-(a.v+Y[i-1].v)/2+df*.35}" font-size="${df}" fill="var(--mut)">${r4(a.v-Y[i-1].v)}</text>`});
+ return s+"</svg>"}
+function drawLive(){
+ $("#plan").innerHTML=plan();const pv=$("#pv");if(pv)pv.innerHTML=plan();
+ const lx=len(S.grid.x),ly=len(S.grid.y);
+ $("#wi").textContent=`${r4(lx)} × ${r4(ly)} m`;
+ [["tx",lx],["ty",ly]].forEach(([i,v])=>{const e=$("#"+i);if(e)e.textContent=r4(v)});
+ const e=$("#ec");if(e)e.textContent=ec().toFixed(1);
+ const g=S.grid,sc=S.secs;
+ $("#exp").innerHTML=`<h3>مستكشف النموذج</h3>
+ <button class="ti" data-act="m:grid">المحاور <i>X${g.x.length} · Y${g.y.length}</i></button>
+ <button class="ti" data-act="m:mat">المواد <i>fcu ${S.mat.fcu}</i></button>
+ <button class="ti" data-act="m:sec">القطاعات <i>${sc.slabs.length+sc.beams.length+sc.cols.length}</i></button>
+ <button class="ti" data-act="m:load">أنماط الأحمال <i>${S.pats.length}</i></button>
+ <button class="ti" data-act="m:combo">التراكيب <i>${S.combos.length}</i></button>
+ <div class="kv"><span>أعمدة</span><span>${S.els.cols}</span></div><div class="kv"><span>كمرات</span><span>${S.els.beams}</span></div><div class="kv"><span>بلاطات</span><span>${S.els.slabs}</span></div><div class="kv"><span>فتحات</span><span>${S.els.open}</span></div>`;
+ $("#prpb").innerHTML=`<div class="kv"><span>الكود</span><span>BS 8110-97</span></div><div class="kv"><span>الوحدات</span><span>kN, m, MPa</span></div>
+ <div class="kv"><span>الطول X</span><span>${r4(lx)} m</span></div><div class="kv"><span>الطول Y</span><span>${r4(ly)} m</span></div><div class="kv"><span>المساحة</span><span>${r4(lx*ly)} m²</span></div>
+ <div class="kv"><span>Ec</span><span>${ec().toFixed(1)} GPa</span></div><div class="kv"><span>المحدد</span><span>لا شيء</span></div>
+ <p class="tot">الرسم والتحديد في المرحلة 2.</p>`}
+function all(){const a=$("#pname");if(document.activeElement!==a)a.value=S.name;$("#bu").disabled=!hist.length;$("#br").disabled=!redoS.length;drawLive();if(modal)renderModal();persist()}
+/* modals */
+const T={grid:"نظام المحاور",mat:"المواد",sec:"القطاعات",load:"أنماط الأحمال",combo:"تراكيب الأحمال",save:"حفظ المشروع (JSON)",open:"فتح مشروع (JSON)"};
+function axisCol(k){const sp=S.grid.mode==="spacing";
+ return S.grid[k].map((a,i)=>`<div class="ax"><input data-g="${k}:${i}:n" value="${esc(a.n)}" aria-label="اسم المحور"><input type="number" inputmode="decimal" step="any" data-g="${k}:${i}:v" value="${sp?(i?r4(a.v-S.grid[k][i-1].v):r4(a.v)):r4(a.v)}" ${sp&&!i?"disabled":""} aria-label="القيمة"><button data-act="del:${k}:${i}" aria-label="حذف">×</button></div>`).join("")}
+function dupWarn(k){const v=S.grid[k].map(a=>a.v);return new Set(v).size<v.length?'<div class="warn">يوجد محوران بنفس الإحداثي — عدّل أحدهما.</div>':""}
+function body(){
+ if(modal==="grid"){const sp=S.grid.mode==="spacing",h=sp?"المسافة (m)":"الإحداثي (m)";
+  return `<div class="seg"><button data-act="mode:spacing" class="${sp?"on":""}">Spacing</button><button data-act="mode:ordinates" class="${sp?"":"on"}">Ordinates</button></div>
+  <div class="row"><div><h3>محاور X — ${h}</h3>${axisCol("x")}${dupWarn("x")}<button class="btn" data-act="add:x">+ محور X</button><div class="tot">الطول الكلي: <b id="tx"></b> m</div></div>
+  <div><h3>محاور Y — ${h}</h3>${axisCol("y")}${dupWarn("y")}<button class="btn" data-act="add:y">+ محور Y</button><div class="tot">الطول الكلي: <b id="ty"></b> m</div></div></div>
+  <div id="pv" style="margin-top:8px">${plan()}</div>
+  <div class="gap"><button class="btn p" data-act="bench">تحميل مشروع معياري (16.9m x 19m)</button><button class="btn" data-act="close">تم</button></div>`}
+ if(modal==="mat"){const m=S.mat,f=(l,k,u)=>`<div class="f"><label>${l}</label><input type="number" inputmode="decimal" step="any" data-k="mat.${k}" value="${m[k]}"></div>`;
+  return f("fcu (MPa)","fcu")+f("fy (MPa)","fy")+f("الوزن الحجمي (kN/m³)","gamma")+f("نسبة بواسون ν","nu")+`<div class="f"><label>Ec (GPa)</label><b><span id="ec">${ec().toFixed(1)}</span></b></div><p class="tot">Ec = 20 + 0.2·fcu وفق BS 8110.</p>`}
+ if(modal==="sec"){const n=(p,v)=>`<input type="number" inputmode="decimal" step="any" data-k="${p}" value="${v}">`,t=(p,v)=>`<input data-k="${p}" value="${esc(v)}">`,sc=S.secs,d=(k,i)=>`<td><button class="btn" data-act="delsec:${k}:${i}" aria-label="حذف">×</button></td>`;
+  return `<h3>بلاطات (Shell-Thin)</h3><table><tr><th>الاسم<th>السماكة mm<th>الغطاء mm<th></tr>${sc.slabs.map((s,i)=>`<tr><td>${t(`secs.slabs.${i}.n`,s.n)}<td>${n(`secs.slabs.${i}.t`,s.t)}<td>${n(`secs.slabs.${i}.cv`,s.cv)}${d("slabs",i)}</tr>`).join("")}</table><button class="btn" data-act="addsec:slabs">+ بلاطة</button>
+  <h3 style="margin-top:14px">كمرات</h3><table><tr><th>الاسم<th>b mm<th>h mm<th></tr>${sc.beams.map((s,i)=>`<tr><td>${t(`secs.beams.${i}.n`,s.n)}<td>${n(`secs.beams.${i}.b`,s.b)}<td>${n(`secs.beams.${i}.h`,s.h)}${d("beams",i)}</tr>`).join("")}</table><button class="btn" data-act="addsec:beams">+ كمرة</button>
+  <h3 style="margin-top:14px">أعمدة</h3><table><tr><th>الاسم<th>b mm<th>h mm<th>الارتفاع mm<th>الركيزة<th></tr>${sc.cols.map((s,i)=>`<tr><td>${t(`secs.cols.${i}.n`,s.n)}<td>${n(`secs.cols.${i}.b`,s.b)}<td>${n(`secs.cols.${i}.h`,s.h)}<td>${n(`secs.cols.${i}.H`,s.H)}<td><select data-k="secs.cols.${i}.sup"><option${s.sup==="Fixed"?" selected":""}>Fixed</option><option${s.sup==="Pinned"?" selected":""}>Pinned</option></select>${d("cols",i)}</tr>`).join("")}</table><button class="btn" data-act="addsec:cols">+ عمود</button>`}
+ if(modal==="load")return `<table><tr><th>النمط<th>النوع<th>معامل الوزن الذاتي</tr>${S.pats.map((p,i)=>`<tr><td><b>${p.n}</b><td>${p.type}<td><input type="number" inputmode="decimal" step="any" data-k="pats.${i}.sw" value="${p.sw}"></tr>`).join("")}</table><p class="tot">Dead بوزن ذاتي 1، وSuperDead بوزن ذاتي 0. تُسند أحمال SDL وLive للبلاطات في المرحلة 2.</p>`;
+ if(modal==="combo")return `<table><tr><th>التركيب${S.pats.map(p=>`<th>${p.n}`).join("")}<th></tr>${S.combos.map((c,i)=>`<tr><td>${i>1?`<input data-k="combos.${i}.n" value="${esc(c.n)}">`:`<b>${c.n}</b>`}${c.f.map((v,j)=>`<td><input type="number" inputmode="decimal" step="any" data-k="combos.${i}.f.${j}" value="${v}">`).join("")}<td>${i>1?`<button class="btn" data-act="delcombo:${i}" aria-label="حذف">×</button>`:""}</tr>`).join("")}</table><button class="btn" data-act="addcombo">+ تركيب</button><p class="tot">ULS = 1.4DL + 1.4SDL + 1.6LL وSLS = 1.0DL + 1.0SDL + 1.0LL. أُنشئا تلقائياً.</p>`;
+ if(modal==="save")return `<textarea id="js" readonly>${esc(JSON.stringify({app:"etabs-web-bs8110",v:1,project:S},null,1))}</textarea><div class="gap"><button class="btn p" data-act="copy">نسخ</button><span class="tot">الصق النص في ملف .json لحفظه.</span></div>`;
+ if(modal==="open")return `<input type="file" id="fl" accept=".json,application/json"><p class="tot">أو الصق محتوى JSON هنا:</p><textarea id="js"></textarea><div class="gap"><button class="btn p" data-act="loadjson">فتح</button></div>`}
+function renderModal(){const mb=$("#mb");$("#modal").hidden=false;$("#mt").textContent=T[modal];
+ const a=document.activeElement;if(a&&mb.contains(a)&&a.tagName==="TEXTAREA")return;mb.innerHTML=body();drawLive.skip=1;
+ const tx=$("#tx");if(tx){tx.textContent=r4(len(S.grid.x));$("#ty").textContent=r4(len(S.grid.y))}}
+function openM(k){modal=k;renderModal();if(k==="open")$("#fl").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$("#js").value=r.result};r.readAsText(f)}}
+function closeM(){modal=null;$("#modal").hidden=true}
+function bench(){mutate(()=>{S.grid.x=[["A",0],["B",4],["C",7.2],["D",12.4],["E",16.9]].map(([n,v])=>({n,v}));S.grid.y=[["7",0],["6",1.5],["5",6],["4",10],["3",13],["2",17.5],["1",19]].map(([n,v])=>({n,v}));S.name="مشروع معياري 16.9 × 19 m"});msg("حُمّل المشروع المعياري.")}
+/* events */
+document.addEventListener("focusin",e=>{if(e.target.matches("input,select"))snap=JSON.stringify(S)});
+document.addEventListener("input",e=>{const t=e.target;
+ if(t.dataset.g){const[k,i,f]=t.dataset.g.split(":"),ax=S.grid[k],j=+i;
+  if(f==="n")ax[j].n=t.value;else{const v=parseFloat(t.value);if(isNaN(v))return;
+   if(S.grid.mode==="ordinates")ax[j].v=v;else if(j>0){const d=v-(ax[j].v-ax[j-1].v);for(let q=j;q<ax.length;q++)ax[q].v=r4(ax[q].v+d)}}}
+ else if(t.dataset.k){let v=t.type==="number"?parseFloat(t.value):t.value;if(t.type==="number"&&isNaN(v))return;setP(t.dataset.k,v)}
+ else return;
+ drawLive();persist()});
+document.addEventListener("change",e=>{const t=e.target;if(!(t.dataset.g||t.dataset.k))return;
+ if(snap&&snap!==JSON.stringify(S)){hist.push(snap);if(hist.length>60)hist.shift();redoS=[]}
+ if(t.dataset.g&&S.grid.mode==="ordinates"){S.grid.x=srt(S.grid.x);S.grid.y=srt(S.grid.y)}
+ all()});
+document.addEventListener("click",e=>{
+ if(e.target.id==="modal")return closeM();
+ const b=e.target.closest("[data-act]");if(!b||b.disabled)return;const[a,p,q]=b.dataset.act.split(":");
+ if(a==="close")closeM();
+ else if(a==="m")openM(p);
+ else if(a==="save"||a==="open")openM(a);
+ else if(a==="new"){mutate(()=>{S=DEF()});msg("بدأ مشروع جديد. يمكنك التراجع.")}
+ else if(a==="undo"&&hist.length){redoS.push(JSON.stringify(S));S=JSON.parse(hist.pop());all()}
+ else if(a==="redo"&&redoS.length){hist.push(JSON.stringify(S));S=JSON.parse(redoS.pop());all()}
+ else if(a==="mode")mutate(()=>{S.grid.mode=p});
+ else if(a==="bench")bench();
+ else if(a==="add")mutate(()=>{const ar=S.grid[p],l=ar[ar.length-1],st=ar.length>1?l.v-ar[ar.length-2].v:5;ar.push({n:p==="x"?String.fromCharCode(65+ar.length):String(ar.length+1),v:r4(l.v+(st>0?st:5))})});
+ else if(a==="del"){if(S.grid[p].length<=2)return msg("يلزم محوران على الأقل في كل اتجاه.");mutate(()=>{S.grid[p].splice(+q,1)})}
+ else if(a==="addsec")mutate(()=>{const o={slabs:{n:"S200",t:200,cv:25},beams:{n:"B300x600",b:300,h:600},cols:{n:"C300x600",b:300,h:600,H:3000,sup:"Fixed"}}[p];S.secs[p].push({...o,n:o.n+"-"+(S.secs[p].length+1)})});
+ else if(a==="delsec"){if(S.secs[p].length<=1)return;mutate(()=>{S.secs[p].splice(+q,1)})}
+ else if(a==="addcombo")mutate(()=>{S.combos.push({n:"COMB"+(S.combos.length-1),f:[1,1,1]})});
+ else if(a==="delcombo")mutate(()=>{S.combos.splice(+p,1)});
+ else if(a==="copy"){const t=$("#js");t.select();try{navigator.clipboard.writeText(t.value).then(()=>msg("نُسخ النص."),()=>document.execCommand("copy"))}catch(x){try{document.execCommand("copy")}catch(y){}}}
+ else if(a==="loadjson"){try{const o=JSON.parse($("#js").value),P=o.project||o;if(!P.grid||!P.mat||!P.secs)throw 0;const D=DEF();closeM();mutate(()=>{S={...D,...P}});msg("فُتح المشروع.")}catch(x){msg("ملف JSON غير صالح.")}}
+});
+all();
+</script>
+</body>
+</html>
